@@ -1,0 +1,19 @@
+# Supabase local development config (minimal skeleton).
+# No project has been created yet and nothing is deployed; this file exists so
+# `supabase start` / `supabase db reset` work once a founder approves creating
+# the free-tier project. See README.md.
+project_id = "creator-os"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+site_url = "http://localhost:3000"

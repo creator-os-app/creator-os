@@ -1,0 +1,4 @@
+-- Local-dev seed. The platform registry rows are inserted by migration
+-- 20261110000100 (idempotent), so `supabase db reset` already has them.
+-- Add local-only demo rows below as T-003 needs them; never seed real
+-- credentials or real creator data here.
