@@ -24,3 +24,11 @@
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# CreatorCut: test footage and probe output never go in git (CC-D5)
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+probe-report.*
