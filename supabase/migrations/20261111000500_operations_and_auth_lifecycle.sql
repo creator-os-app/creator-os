@@ -53,8 +53,10 @@ create policy feature_flags_select on public.feature_flags for select to authent
   using (true);
 
 -- Auth lifecycle ----------------------------------------------------------------
-create or replace function private.handle_new_user()
-returns trigger
+-- Provisioning is a separate function so it serves both new signups (trigger)
+-- and accounts that existed before this schema (backfill below).
+create or replace function private.provision_user(p_user_id uuid, p_email text, p_meta jsonb)
+returns void
 language plpgsql
 security definer
 set search_path = ''
@@ -63,23 +65,38 @@ declare
   v_name text;
   v_org  uuid;
 begin
+  if exists (select 1 from public.profiles where id = p_user_id) then
+    return; -- already provisioned
+  end if;
+
   v_name := left(coalesce(
-    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
-    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
-    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+    nullif(trim(p_meta ->> 'full_name'), ''),
+    nullif(trim(p_meta ->> 'name'), ''),
+    nullif(split_part(coalesce(p_email, ''), '@', 1), ''),
     'Creator'
   ), 80);
 
-  insert into public.profiles (id, display_name) values (new.id, v_name);
+  insert into public.profiles (id, display_name) values (p_user_id, v_name);
 
   insert into public.organizations (kind, name, slug, is_personal, created_by)
-  values ('creator', v_name, private.make_slug(v_name), true, new.id)
+  values ('creator', v_name, private.make_slug(v_name), true, p_user_id)
   returning id into v_org;
 
-  insert into public.org_members (org_id, user_id, role) values (v_org, new.id, 'owner');
+  insert into public.org_members (org_id, user_id, role) values (v_org, p_user_id, 'owner');
   insert into public.creator_profiles (org_id) values (v_org);
 
-  perform private.write_audit('auth.sign_up', 'user', new.id::text, v_org, '{}'::jsonb, new.id);
+  perform private.write_audit('auth.sign_up', 'user', p_user_id::text, v_org, '{}'::jsonb, p_user_id);
+end;
+$$;
+
+create or replace function private.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.provision_user(new.id, new.email, new.raw_user_meta_data);
   return new;
 end;
 $$;
@@ -112,6 +129,7 @@ begin
 end;
 $$;
 
+revoke all on function private.provision_user(uuid, text, jsonb) from public;
 revoke all on function private.handle_new_user() from public;
 revoke all on function private.handle_user_sign_in() from public;
 revoke all on function private.handle_user_deleted() from public;
@@ -129,3 +147,15 @@ create trigger on_auth_user_signed_in
 create trigger on_auth_user_deleted
   before delete on auth.users
   for each row execute function private.handle_user_deleted();
+
+-- Backfill: accounts created before this migration get the same workspace a
+-- new signup gets. Idempotent (provision_user skips provisioned users).
+do $$
+declare
+  u record;
+begin
+  for u in select id, email, raw_user_meta_data from auth.users loop
+    perform private.provision_user(u.id, u.email, coalesce(u.raw_user_meta_data, '{}'::jsonb));
+  end loop;
+end;
+$$;

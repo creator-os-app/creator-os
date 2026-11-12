@@ -2,7 +2,7 @@
 -- membership atomically; sign-up and sign-in are audited by the database.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(12);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a1111111-1111-4111-8111-111111111111', 'alice@example.com', '{"full_name":"Alice Example"}');
@@ -43,6 +43,21 @@ select is((select count(*)::int from public.audit_log where action = 'auth.sign_
 insert into auth.users (id, email) values ('b2222222-2222-4222-8222-222222222222', null);
 select is((select display_name from public.profiles where id = 'b2222222-2222-4222-8222-222222222222'),
   'Creator', 'signup without email or name still provisions');
+
+-- Accounts that predate the schema are provisioned by the backfill path.
+alter table auth.users disable trigger on_auth_user_created;
+insert into auth.users (id, email) values ('c3333333-3333-4333-8333-333333333333', 'early@example.com');
+alter table auth.users enable trigger on_auth_user_created;
+select is((select count(*)::int from public.profiles where id = 'c3333333-3333-4333-8333-333333333333'),
+  0, 'pre-existing account starts without a profile');
+select private.provision_user('c3333333-3333-4333-8333-333333333333', 'early@example.com', '{}');
+select is((select count(*)::int from public.organizations
+            where created_by = 'c3333333-3333-4333-8333-333333333333' and is_personal),
+  1, 'backfill gives it a personal workspace');
+select private.provision_user('c3333333-3333-4333-8333-333333333333', 'early@example.com', '{}');
+select is((select count(*)::int from public.organizations
+            where created_by = 'c3333333-3333-4333-8333-333333333333'),
+  1, 'provisioning twice is harmless');
 
 select * from finish();
 rollback;
