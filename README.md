@@ -4,6 +4,7 @@ The operating system for UGC creators and the brands that hire them. Web-first,
 connector-first: TRYBE, Aspire, direct email deals and others plug in as
 connectors; the core stays platform-neutral.
 
+- **New to the project? Start with [`docs/HANDOFF.md`](docs/HANDOFF.md).**
 - Architecture, product risks, full database design and roadmap:
   [`docs/TECHNICAL_ASSESSMENT.md`](docs/TECHNICAL_ASSESSMENT.md)
 - **Founder setup checklist (accounts, Supabase, Google sign-in, staff role):**
