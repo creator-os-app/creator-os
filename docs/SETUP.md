@@ -41,7 +41,13 @@ If anything fails, paste the error output (not any keys) into chat.
 2. New project → name `creator-os`, region closest to your users (e.g. US
    East), generate a strong database password and **store it in your password
    manager only**.
-3. Apply the schema from your Ubuntu terminal in the repo folder:
+3. Apply the schema. **Easiest (browser only):** open
+   `supabase/apply_all_migrations.sql` on GitHub (branch with the latest
+   code), click the copy button, then Supabase dashboard → **SQL Editor →
+   New query** → paste → **Run**. It runs as one transaction and refuses to
+   run twice.
+
+   Or, from your Ubuntu terminal in the repo folder:
 
    ```bash
    pnpm exec supabase login                     # opens a browser
