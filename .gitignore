@@ -1,14 +1,14 @@
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 
 # next.js
-/.next/
-/out/
+.next/
+out/
 
 # production
-/build
+build/
 
 # env files (keep .env.example)
 .env
@@ -24,3 +24,9 @@
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# monorepo / tooling
+.turbo
+supabase/.temp
+supabase/.branches
+coverage

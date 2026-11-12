@@ -1,4 +1,5 @@
--- Local-dev seed. The platform registry rows are inserted by migration
--- 20261110000100 (idempotent), so `supabase db reset` already has them.
--- Add local-only demo rows below as T-003 needs them; never seed real
--- credentials or real creator data here.
+-- Local-development seed, applied by `supabase db reset`.
+-- Platform registry rows come from migration 20261111000400.
+-- Never put real credentials or real people's data here. To get users
+-- locally, sign in through the app: emails are captured by the local mail
+-- catcher at http://127.0.0.1:54324 (printed by `pnpm db:start`).
