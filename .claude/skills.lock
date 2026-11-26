@@ -1,0 +1,12 @@
+# Reviewed skill repos, pinned to the exact commit that was security-reviewed (2026-11-26).
+# Format: <install-name> <owner/repo> <full commit SHA> <mode>
+#   whole = install the whole repo as ~/.claude/skills/<install-name>
+#   pack  = install every skills/<x> folder of the repo as ~/.claude/skills/<x>
+# To update a skill: review the new commit, then change its SHA here.
+ghost-editor              kurbaitaev/ghost-editor                  d71bdb62d8e8280f05d6271bb72610ca83d38d8a whole
+claude-shorts             AgriciDaniel/claude-shorts               a369fad9d84287edbb8fa3ab515f268e770f683b whole
+tiktok-video-skills       iart-ai/tiktok-video-skills              88e7152fc2710fa16852d013959cfd988a8adc8b pack
+b-roll-skills             iart-ai/b-roll-skills                    bcd56742a8a99edaa699a6f7bc5a45922a8ec567 pack
+lower-thirds-skills       iart-ai/lower-thirds-skills              58d3623da95a2c97a4890a2d3f6d9d67e040b3d7 pack
+ad-video-skills           iart-ai/ad-video-skills                  cc8071678f4225ee7bdccc4506f2468722bb3515 pack
+kinetic-typography-skills iart-ai/kinetic-typography-skills        2b79c81230c6647a344844f9ed53b6fa07f3f1f9 pack
