@@ -94,3 +94,16 @@ Full-time tech/AI creator (accounts: "Custom Adventures"/"Custom Adventurist" an
 | Earn money on Whop | eW73Y77kWGI | Per-1k-view content rewards |
 | Four AI tools for lawyers | lk7_pAMsz_c | Transcription, custom GPTs (low relevance) |
 | TikTok $5k/mo | X_Nn2ZKLarI | Creator Fund loops; eligibility and RPM |
+
+## 8. Tools worth adding — vetted 2026-11-29
+Method: cloned read-only (shallow), read README, listed files, grepped for `curl | sh`, `eval`, `exec`, outbound URLs. **Nothing was installed or run.** Code review was a scan, not a full audit.
+
+| Repo | Verdict | Why |
+|---|---|---|
+| `bradautomates/claude-video` (`/watch`) | **Adopt (local machine)** | MIT, ~22k★, last push 2026-09-25. Python scripts only call Google Gemini, Groq and OpenAI transcription endpoints. The only hook is an advisory SessionStart check that never changes anything. `setup.py` can install tools (Homebrew/uv/PyTorch wheels) when you run setup, so read the prompts. Works in Claude Code only, not Chat/Cowork. Needs a free Gemini key (or Groq/OpenAI) and yt-dlp/ffmpeg. Windows steps are in its README. Won't work from the cloud container (YouTube blocks it). |
+| `remotion-dev/skills` | **Adopt** | Official Remotion repo (maintainer Jonny Burger), ~8k★, markdown skills with no runtime code. Install: `npx remotion skills add` inside a Remotion project. |
+| `Anil-matcha/Open-Generative-AI` | **Skip for now** | MIT, ~37k★, but it is also a funnel for MuAPI: your prompts and API key go through their service, white-label upsell, "uncensored" positioning (a brand-safety risk for sponsor/UGC work), large Next.js + Electron app that downloads models. Better to call the model APIs we need directly. |
+| Speak Type (free dictation) | **Unverified** | Could not find the exact repo (search only surfaced small clones by others). Get the link from his video description before installing. His demo was macOS; you are on Windows. |
+| Gladia, Semrush | **Connectors, not vetted** | Official-service MCP connectors. Gladia is pay-per-use (< 1¢/clip); check pricing before connecting. |
+
+Rules for adding anything new: read the README and scripts first, prefer official or maintained sources, run on a local sandbox before real keys, never paste real secrets into a repo, and record the verdict here.
