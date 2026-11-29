@@ -18,7 +18,7 @@ this repo is beyond **Tested**, and most is less.
 | Piece | Label | Notes |
 |---|---|---|
 | Next.js web app skeleton (`src/`) | **Tested** (local build) | Placeholder routes: `/` (overview), `/dashboard` (creator), `/brand`, `/command-center`. Production build compiles and prerenders all routes; no live data anywhere. |
-| Supabase schema v1 (`supabase/migrations/`) | **Implemented** (written, not executed) | 24 tables incl. platforms registry, platform_connections, campaigns, submissions, earnings ledger, messages, agent_jobs, append-only audit_log; RLS policy stubs. No PostgreSQL/Supabase project exists yet to run it against — see below. |
+| Supabase schema v1 (`supabase/migrations/`) | **Tested** (plain PostgreSQL 16 + auth shim; **not** on Supabase) | 4 migrations apply cleanly: 24 tables, RLS on all. `supabase/tests/rls_negative.sql` passes 12/13 checks. Found and fixed two holes (self-promotion to founder; no sign-up row) in migration 4. One open design question: creators can edit their own earnings (see `docs/SUPABASE_SETUP.md`). No Supabase project exists yet. |
 | Connector interface (`connectors/types.ts`) | **Implemented** | One common shape for every platform: connect, syncCampaigns, syncSubmissions, syncEarnings, sendMessage + capability flags. |
 | TRYBE connector (`connectors/trybe.ts`) | **Implemented** (stub) | Satisfies the interface; every method throws NotImplemented with TODOs. No real API calls, no credentials. |
 | Auth (Supabase Auth + roles) | **Designed** | Role model and RLS helpers are in the migrations; no sign-in UI or live auth flow yet. |
