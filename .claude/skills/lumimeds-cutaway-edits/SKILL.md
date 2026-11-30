@@ -18,3 +18,5 @@ description: Recreate the LumiMeds (Sermorelin) creator videos in the style of t
 
 **Take choice:** score takes by word-match to the reference transcript, loudness, sharpness. Chosen: script 1 -> c08, c04; script 2 -> c06, c01.
 **Open issue:** his takes follow the reference scripts, not the PDF script (week 5-6, "COA public" etc.): confirm which script the company wants. Final files: `LumiMeds_Video1_90day_A/B`, `LumiMeds_Video2_BioAge_A/B`.
+
+**Measured gap (style_card, Nov 30):** Video 2 is much slower than its reference (13 vs ~38 cuts/min, first cut 6.1 s vs 0.2 s) and ~25% darker; Video 1 is close. If asked to improve Video 2, add quick cuts/cutaways early and brighten, WITHOUT reintroducing flashes or the other woman.

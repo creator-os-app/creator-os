@@ -19,7 +19,12 @@ Everything here was built and corrected by hand with Tristen over many rounds. R
    Needs `faster-whisper` and `HF_HUB_DISABLE_XET=1` (the session-start hook sets both up). It decodes audio with ffmpeg
    itself because PyAV raised `metadata_errors` here. Whisper mishears brand names (SOLISRX heard as "Solus RX",
    APOB as "Apop"): fix them from the brief, and say so.
-4. **Look at the footage:** contact sheets with `ffmpeg -vf "fps=1/2,scale=100:-2,tile=12x1"`; per-frame sheets
+4. **Style card (when a reference video exists):** `python3 -I scripts/style_card.py reference.mp4 [--words ref_words.json]`
+   writes `style_card.md` + `sheet.jpg`: cuts/min, shot lengths, first-cut time, dominant colours, brightness, saturation,
+   loudness, and flash/wash count (and words/min with word timings). Use it to set targets BEFORE building. After building, run
+   `style_card.py reference.mp4 --vs mine.mp4` for a side-by-side with a verdict (pacing, brightness, loudness, more flashes than
+   the reference). It cannot see fonts, captions or zoom moves: read the sheet. Idea borrowed from the free `copy-video-style` skill.
+4b. **Look at the footage:** contact sheets with `ffmpeg -vf "fps=1/2,scale=100:-2,tile=12x1"`; per-frame sheets
    (30 fps, tiny scale, timestamps drawn) at every cut or transition. Do not trust a sheet downscaled below ~70 px
    for face-sized details.
 5. **Build.** Pattern: decode base video to raw RGB frames, composite with PIL, pipe to ffmpeg, copy audio from the
@@ -28,7 +33,7 @@ Everything here was built and corrected by hand with Tristen over many rounds. R
    full-screen B-roll inserts), `lumi.py` (reference-matching edit with cutaways), `engine.py` (APOB character swap).
    Scripts assume a work dir with `frames/ build/ out/ tx/` and media folders; run `scripts/setup_workdir.sh`.
 6. **Audio:** `highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11`. No denoise chains unless asked.
-7. **QC before sending** (never skip): frame sheets at every join and insert, a scan for single-frame flashes
+7. **QC before sending** (never skip; with a reference, include the `--vs` comparison): frame sheets at every join and insert, a scan for single-frame flashes
    (mean-brightness jumps), caption text printed and read, `ebur128` loudness, ffprobe for size/length/aspect.
 8. **Deliver:** `SendUserFile` (see `references/delivery.md`). State plainly what is imperfect and that you judged
    from frames/loudness numbers, not real-time playback.
