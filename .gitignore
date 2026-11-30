@@ -1,26 +1,26 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# env files (keep .env.example)
+# media and work output: never commit footage, finished videos or transcripts
+*.mp4
+*.mov
+*.m4v
+*.wav
+*.mp3
+*.jpg
+*.jpeg
+frames/
+build/
+out/
+tx/
+kp/
+ph/
+sx/
+sxb/
+pc/
+mu/
+notion_media/
+__pycache__/
+node_modules/
 .env
-.env*.local
-
-# logs
-*.log
-
-# misc
-.DS_Store
-*.pem
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+.env.*
+!.env.example
+# allowed assets
+!.claude/skills/ugc-edit-toolkit/assets/*.png

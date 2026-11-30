@@ -34,19 +34,12 @@ while read -r name repo sha mode; do
   rm -rf "$tmp"
 done < "$LOCK"
 
-# App dependencies (Next.js app). Runs only when package.json / package-lock.json / this script changed
-# since the last successful install. The hash file lives in node_modules, so it disappears with the packages.
-cd "${CLAUDE_PROJECT_DIR:-.}"
-hashes=node_modules/.session-start.sha256
-if ! sha256sum --check --status "$hashes" 2>/dev/null; then
-  rm -f "$hashes"
-  if npm install --no-audit --no-fund --loglevel=error; then
-    sha256sum .claude/hooks/session-start.sh package.json package-lock.json > "$hashes" || rm -f "$hashes"
-    echo "app dependencies installed"
-  else
-    echo "WARNING: npm install failed; typecheck and build will not work until it is fixed" >&2
-  fi
+# Python packages the editing scripts need (faster-whisper for word-timed transcripts, Pillow + numpy for frames)
+if ! python3 -c 'import faster_whisper, PIL, numpy' 2>/dev/null; then
+  python3 -m pip install -q faster-whisper pillow numpy >/dev/null 2>&1 && echo "installed faster-whisper, pillow, numpy" || { echo "WARNING: python packages install failed (transcription/captions will not run)" >&2; fail=1; }
 fi
+# The transcription model downloads from huggingface.co; the xet backend is blocked by the proxy
+[ -n "${CLAUDE_ENV_FILE:-}" ] && ! grep -q HF_HUB_DISABLE_XET "$CLAUDE_ENV_FILE" 2>/dev/null && echo 'export HF_HUB_DISABLE_XET=1' >> "$CLAUDE_ENV_FILE"
 
 # yt-dlp: command-line downloader for video/audio links (pinned)
 if ! python3 -c 'import importlib.metadata as m,sys; sys.exit(0 if m.version("yt-dlp")=="2026.11.23" else 1)' 2>/dev/null; then
