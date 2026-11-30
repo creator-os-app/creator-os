@@ -12,7 +12,7 @@ description: Abstract Chimp (barefoot shoes, the Fission.01) UGC videos on TRYBE
 ## What was built (`scripts/abstractchimp.py <name> <v1|v2>`)
 Names: `s1-hookA-skeptic`, `s1-hookB-sidebyside`, `s1-hookC-prison`, `s2-direct`. Work dir needs `ac/t1..t8.mp4`, `tx/ac_t*.json` (word timings via `tr.py`), and for v2 `site/media/*`.
 - **Script 1 body = take 3** (cleanest delivery; takes 1/5 garble lines, take 8 trails off). Hook segment + body, pauses > 0.30 s cut (`tighten`), 12 ms audio fades at every cut, captions via `promocut.py`.
-- **Script 2 = take 2**, cut tight: removed sentences #2, #4, #13, #15 of take 2 (`drop = {2, 4, 13, 15}` in `plan`: "I have clients who swear by barefoot shoes...", "I'm sorry, but they do", "Something professional I could wear at work", "Every single shift"), punch-in zoom on alternate sentences to hide jump cuts. ~37 s.
+- **Script 2 = take 2**, cut tight: removed sentences #2, #4, #13, #15 of take 2 (`drop = {2, 4, 13, 15}` in `plan`: "I have clients who swear by barefoot shoes...", "I'm sorry, but they do", "These were built just right", "Every single shift"), punch-in zoom on alternate sentences to hide jump cuts. ~38-41 s (Script 2 38.4 s, hook variants 41.7 / 41.1 s after the cut-off fix).
 - Fixes in captions: brand/shoe names, "than your feet" -> "then your feet", hook 6 "it worked" -> "I worked", "game change" -> "game changer".
 - **v1** = his footage only. **v2** = + website B-roll full-screen, only where it matches the words and NEVER over his own demos (shoe-in-hand windows, `demo` map in `plan`: take 3 shoe demos at 6.0-17.5 s, take 2 at 21.5-36.0 s). **FINAL v2 = shoe COLOUR PHOTOS ONLY (black/cream/white from the Shopify feed), no exercise footage**: Tristen said "i like v2 but lets just show the different colors of shoes and not the random guy doing exercises". Shots: 4 colour photos cycling over "all day every day ... walking my dog" (S1), black/cream/white over "your feet are gonna notice" (S1) and "only $85" (S2), black over "Fission from Abstract Chimp" (S2), white/cream/black over "game changer" (S2). Prices never shown. The brand product video is NOT used (preference: colour photos, not exercise footage).
 - Ranking given to Tristen: 1 Script 1 + prison hook (names the brand by ~5 s), 2 Script 2 direct, 3 Script 1 + skeptic hook; side-by-side hook last ("These suck" is ambiguous).
@@ -27,3 +27,7 @@ Script 2 cut each kept sentence separately with head/tail padding, so two senten
 - Brand named by second 5 only in the prison hook; skeptic/side-by-side say it ~11 s in (packet set no deadline, flag it).
 - Script 1 take 3 starts with him stepping into his seat (speech starts at 0.0 s, cannot trim).
 - Files are 29-37 MB: not uploadable to Drive from a session; send in chat.
+
+
+## Cut-off lesson
+Whisper word ends come early (the "five" of "$85" was clipped). `tighten` keeps head 0.12 s / tail 0.28 s around each cut, bounded by neighbouring words, and joins that overlap are moved to the midpoint. Check the output transcript for cut words and repeated words.

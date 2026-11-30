@@ -30,3 +30,7 @@
 ## Stutter at cut joins (Nov 30)
 - Padding each sentence cut (head/tail) makes neighbouring segments overlap when there is no pause: the audio repeats a word. Merge/clamp joins so a segment never starts before the previous one ends, and re-transcribe the finished audio to check for adjacent repeated words. Tristen heard this in Abstract Chimp Script 2 ("flat" twice).
 - He prefers product colourway photos over exercise/random-person footage as B-roll.
+
+## Endings and word ends (Nov 30)
+- Never end a video 0.28 s after Whisper's last-word end: drawn-out closers ("the Arc") get clipped. Keep >= 0.75 s of tail (bounded by the clip) with a 0.15 s fade, and check the last second. Tristen asked "did you cut off the end of every video?" on Public Locomotion.
+- Spec/brand-contact jobs: never use a clip with a price spoken; list excluded clips in the report.

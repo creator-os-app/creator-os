@@ -45,30 +45,75 @@ def sentences(words):
     return ss
 
 
-def tighten(words, gap=0.30, head=0.07, tail=0.10):
-    """-> list of (start,end) keep intervals in clip time, cutting pauses longer than gap"""
-    iv = []; s = max(0, words[0][0] - head); prev = words[0]
+_AUD = {}
+def _env(clip):
+    if clip not in _AUD:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'ac/t{clip}.mp4', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout
+        x = np.frombuffer(raw, np.float32); n = len(x) // 160
+        r = np.sqrt((x[:n * 160].reshape(n, 160) ** 2).mean(axis=1)); k = np.ones(3) / 3
+        _AUD[clip] = (np.convolve(r, k, 'same'), len(x) / 16000.0)
+    return _AUD[clip]
+
+
+def quiet(clip, lo, hi, first=False):
+    """a quiet moment in [lo, hi] (clip seconds): with first=True the earliest frame under 30% of the clip's speech level (so a word is
+    never cut while it is still sounding), else/if none the quietest frame"""
+    r, dur = _env(clip); lo = max(0.0, lo); hi = min(dur - 0.01, max(hi, lo + 0.01))
+    i0, i1 = int(lo * 100), max(int(hi * 100), int(lo * 100) + 1); seg = r[i0:i1 + 1]
+    if first:
+        lvl = 0.30 * float(np.percentile(r[r > float(np.percentile(r, 40))], 60))
+        ok = seg < lvl
+        for j in range(len(ok)):            # first stretch of >= 80 ms that stays quiet (a dip between two syllables does not count)
+            if ok[j:j + 8].all() and len(ok[j:j + 8]) == 8: return (i0 + j + 2) / 100.0 + 0.005
+        idx = np.nonzero(ok)[0]
+        if len(idx): return (i0 + int(idx[-1])) / 100.0 + 0.005
+    return (i0 + int(np.argmin(seg))) / 100.0 + 0.005
+
+
+def tighten(words, clip, allw, gap=0.30, head=0.12, tail=0.28):
+    """keep intervals (clip time) around `words`, cutting pauses > gap. Whisper's word-end times come early (final syllables like
+    the "five" of "$85" were being clipped), so each cut keeps `tail` s after the last word and `head` s before the first, never reaching into
+    a neighbouring word (neighbours come from `allw`, the clip's full word list)."""
+    dur = _env(clip)[1]
+    def prev_end(w):
+        i = allw.index(w); return allw[i - 1][1] if i > 0 else 0.0
+    def next_start(w):
+        i = allw.index(w); return allw[i + 1][0] if i + 1 < len(allw) else dur
+    def end_cut(w): return max(w[1] + 0.03, min(w[1] + tail, next_start(w) - 0.02, dur))
+    def start_cut(w): return max(0.0, min(w[0] - 0.02, max(w[0] - head, prev_end(w) + 0.01)))
+    iv = []; first = words[0]; prev = words[0]
     for w in words[1:]:
-        if w[0] - prev[1] > gap: iv.append((s, prev[1] + tail)); s = w[0] - head
+        if w[0] - prev[1] > gap:
+            iv.append((start_cut(first), end_cut(prev))); first = w
         prev = w
-    iv.append((s, prev[1] + tail)); return iv
+    iv.append((start_cut(first), end_cut(prev)))
+    return iv
 
 
 def plan(name):
-    """returns segments [(clip, s, e)], fx dict"""
+    """returns segments [(clip, s, e)], demo map"""
     hook = {'hookA-skeptic': 6, 'hookB-sidebyside': 7, 'hookC-prison': 4}
     segs = []
     if name.startswith('s1'):
-        hc = hook[name[3:]]; w = load_words(hc); segs.append((hc, 0.0, w[-1][1] + 0.12))
-        for s, e in tighten(load_words(3)): segs.append((3, s, e))
+        hc = hook[name[3:]]; w = load_words(hc); dur = _env(hc)[1]
+        segs.append((hc, 0.0, min(dur, w[-1][1] + 0.30)))
+        allw = load_words(3)
+        for s, e in tighten(allw, 3, allw): segs.append((3, s, e))
         demo = {3: [(6.0, 17.5)]}
     else:
-        w = load_words(2); ss = sentences(w); drop = {2, 4, 13, 15}
-        keep = [x for i, x in enumerate(ss) if i not in drop]
-        flat = [x for s in keep for x in s]
-        # tighten per kept sentence so removed sentences become cuts
-        for s in keep:
-            for a, b in tighten(s): segs.append((2, a, b))
+        allw = load_words(2); ss = sentences(allw); drop = {2, 4, 13, 15}
+        keep = [i for i in range(len(ss)) if i not in drop]
+        # merge runs of consecutive kept sentences into one block so no join is ever re-played or clipped
+        blocks = []; cur = []
+        for i in keep:
+            if cur and i == cur[-1] + 1: cur.append(i)
+            else:
+                if cur: blocks.append(cur)
+                cur = [i]
+        if cur: blocks.append(cur)
+        for blk in blocks:
+            ws = [x for i in blk for x in ss[i]]
+            for s, e in tighten(ws, 2, allw): segs.append((2, s, e))
         demo = {2: [(21.5, 36.0)]}
     return segs, demo
 
