@@ -34,3 +34,6 @@
 ## Endings and word ends (Nov 30)
 - Never end a video 0.28 s after Whisper's last-word end: drawn-out closers ("the Arc") get clipped. Keep >= 0.75 s of tail (bounded by the clip) with a 0.15 s fade, and check the last second. Tristen asked "did you cut off the end of every video?" on Public Locomotion.
 - Spec/brand-contact jobs: never use a clip with a price spoken; list excluded clips in the report.
+
+## Check Crosswalk before answering style questions (Nov 30)
+- Omi: I built with no captions per the first packet, Tristen asked "am I not supposed to add captions?" and Muse had already posted an addendum reversing that. Read new Muse posts before replying about style.

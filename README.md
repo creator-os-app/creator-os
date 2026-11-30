@@ -13,6 +13,7 @@ Claude Code skills, scripts and standing rules for Tristen's UGC video editing.
 | `humecare-brand-fixes` | HumeCare / HumeCare+ brief rules and cap, and the native rebuild of a finished video with a corrected on-screen name |
 | `public-locomotion-spec-videos` | Public Locomotion / Arc spec videos (Zipper, Hour Six + 3 B-roll builds), no-price rules, ending cut-off lesson |
 | `altrx-sermorelin-videos` | altRx sermorelin V01-V03: hook, price-with-"if prescribed", logo placement, caption fixes |
+| `omi-barber-videos` | Omi pendant barber videos: V1 revision, Chair, Barber, 30 Ideas; reference style (captions, hook banner, pills, app cut-in) |
 | `abstract-chimp-fission` | Abstract Chimp / Fission shoes: Script 1 hook variants + Script 2 direct cut, v1/v2 with website B-roll, brand-name caption fixes |
 | `solisrx-hook-variations` | SOLISRX A/B videos, hook variations, price-free B-roll, Muse handoff |
 
