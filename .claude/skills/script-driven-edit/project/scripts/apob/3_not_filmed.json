@@ -1,0 +1,145 @@
+{
+ "name": "apob_3_not_filmed",
+ "brand": {
+  "logo": "brands/apob/logo.png",
+  "primary": "#e62956",
+  "light": "#ff7a98",
+  "dark": "#09090c",
+  "glow": "#3a0d1a",
+  "bg": "#150a0f"
+ },
+ "lines": [
+  {
+   "say": "This was not filmed.",
+   "highlight": [
+    "filmed"
+   ],
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/beach_i2v.mp4",
+     "at": "start",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "It started as one still photo.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/photo_beach.mp4",
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "One photo",
+     "emoji": "📸",
+     "at": "still",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "In A-Pob AI, I went to Image to Video, uploaded the photo, and described the motion.",
+   "beats": [
+    {
+     "kind": "demo",
+     "clips": [
+      {
+       "src": "brands/apob/mine/rec_i2v_coffee.mp4",
+       "rate": 2
+      },
+      {
+       "src": "brands/apob/mine/rec_i2v_beach.mp4",
+       "at": "described"
+      }
+     ],
+     "at": "start",
+     "until": "next"
+    },
+    {
+     "kind": "label",
+     "text": "Image to Video",
+     "emoji": "🎬",
+     "at": "image",
+     "until": "described"
+    },
+    {
+     "kind": "label",
+     "text": "Describe the motion",
+     "emoji": "✍️",
+     "at": "described",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "She spins, laughs, camera pushes in.",
+   "beats": []
+  },
+  {
+   "say": "And that's the result. Every frame is AI.",
+   "highlight": [
+    "AI"
+   ],
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/beach_i2v.mp4",
+     "from": 2,
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Made with APOB",
+     "emoji": "✨",
+     "at": "result",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Imagine this for ads, music videos, or your own page.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "Ads",
+     "emoji": "📣",
+     "at": "ads",
+     "until": "music"
+    },
+    {
+     "kind": "label",
+     "text": "Music videos",
+     "emoji": "🎵",
+     "at": "music",
+     "until": "page"
+    },
+    {
+     "kind": "label",
+     "text": "Your page",
+     "emoji": "📱",
+     "at": "page",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Click below to try A-Pob AI.",
+   "beats": [
+    {
+     "kind": "end",
+     "at": "start",
+     "cta": "Click below 👇",
+     "sub": "Try APOB AI"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "cekat-ads",
+  "version": "1.0.0",
+  "description": "Auto-edited UGC video ads for Cekat.AI",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "edl": "python3 tools/make_edl.py",
+    "render": "remotion render src/index.ts Ad --browser-executable=/opt/pw-browsers/chromium --concurrency=4 --crf=18",
+    "capture": "node tools/capture_demo.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@remotion/bundler": "^4.0.300",
+    "@remotion/cli": "^4.0.300",
+    "@remotion/renderer": "^4.0.300",
+    "@types/react": "^18.3.12",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.300",
+    "simple-icons": "^13.21.0",
+    "typescript": "^5.6.3"
+  },
+  "private": true
+}

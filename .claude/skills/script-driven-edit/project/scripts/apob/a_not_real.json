@@ -1,0 +1,132 @@
+{
+ "name": "apob_a_not_real",
+ "brand": {
+  "logo": "brands/apob/logo.png",
+  "primary": "#e62956",
+  "light": "#ff7a98",
+  "dark": "#09090c",
+  "glow": "#3a0d1a",
+  "bg": "#150a0f"
+ },
+ "lines": [
+  {
+   "say": "None of these people are real.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "clips": [
+      {
+       "src": "brands/apob/mine/coffee_i2v.mp4"
+      },
+      {
+       "src": "brands/apob/mine/swap_leo_loop.mp4",
+       "at": "these"
+      },
+      {
+       "src": "brands/apob/mine/beach_i2v.mp4",
+       "at": "real"
+      }
+     ],
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "100% AI",
+     "emoji": "🤖",
+     "at": "real",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "I made them with an app called APOB AI.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "APOB AI",
+     "emoji": "✨",
+     "at": "app",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "You describe a character, her look, her outfit, her vibe, and it creates her.",
+   "beats": [
+    {
+     "kind": "demo",
+     "clips": [
+      {
+       "src": "brands/apob/mine/rec_photo_gen.mp4",
+       "rate": 2.5
+      },
+      {
+       "src": "brands/apob/mine/photo_gym.mp4",
+       "at": "creates"
+      }
+     ],
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Describe → Create",
+     "emoji": "✍️",
+     "at": "describe",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Same face in every video. No camera, no photo shoot, no model.",
+   "highlight": [
+    "model"
+   ],
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "clips": [
+      {
+       "src": "brands/apob/mine/photo_coffee.mp4"
+      },
+      {
+       "src": "brands/apob/mine/photo_city.mp4",
+       "at": "camera"
+      },
+      {
+       "src": "brands/apob/mine/photo_beach.mp4",
+       "at": "photo"
+      },
+      {
+       "src": "brands/apob/mine/beach_i2v.mp4",
+       "at": "model"
+      }
+     ],
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Same face, every time",
+     "emoji": "🔁",
+     "at": "start",
+     "until": "camera"
+    }
+   ]
+  },
+  {
+   "say": "You can start for free.",
+   "beats": [
+    {
+     "kind": "end",
+     "at": "start",
+     "cta": "Click below 👇",
+     "sub": "Free to start with APOB AI"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "name": "apob_1_reaction",
+ "brand": {
+  "logo": "brands/apob/logo.png",
+  "primary": "#e62956",
+  "light": "#ff7a98",
+  "dark": "#09090c",
+  "glow": "#3a0d1a",
+  "bg": "#150a0f"
+ },
+ "lines": [
+  {
+   "say": "Wait, this influencer isn't real?",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/coffee_i2v.mp4",
+     "at": "start",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Nope. I made her with A-Pob AI.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "100% AI",
+     "emoji": "🤖",
+     "at": "nope",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "You create a character, her face, her style, her vibe, and A-Pob keeps her looking the same in every single photo.",
+   "beats": [
+    {
+     "kind": "demo",
+     "clips": [
+      {
+       "src": "brands/apob/mine/rec_photo_gen.mp4",
+       "rate": 2.5
+      },
+      {
+       "src": "brands/apob/mine/photo_gym.mp4",
+       "line": 4,
+       "at": "start"
+      },
+      {
+       "src": "brands/apob/mine/photo_coffee.mp4",
+       "line": 4,
+       "at": "coffee"
+      },
+      {
+       "src": "brands/apob/mine/photo_beach.mp4",
+       "line": 4,
+       "at": "beach"
+      },
+      {
+       "src": "brands/apob/mine/photo_city.mp4",
+       "line": 4,
+       "at": "same"
+      }
+     ],
+     "at": "start",
+     "until": "next"
+    },
+    {
+     "kind": "label",
+     "text": "Made in APOB",
+     "emoji": "✍️",
+     "at": "start",
+     "until": "same"
+    },
+    {
+     "kind": "label",
+     "text": "Same face, every photo",
+     "emoji": "🔁",
+     "at": "same",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Gym. Coffee shop. Beach. Same girl, every time.",
+   "highlight": [
+    "same"
+   ],
+   "beats": []
+  },
+  {
+   "say": "Then you turn a photo into a video, and she actually moves.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/beach_i2v.mp4",
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Image → Video",
+     "emoji": "🎬",
+     "at": "video",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Creators are using characters like this to post content, show off products, even pitch brands, without being on camera.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "Content",
+     "emoji": "📱",
+     "at": "content",
+     "until": "products"
+    },
+    {
+     "kind": "label",
+     "text": "Products",
+     "emoji": "🛍️",
+     "at": "products",
+     "until": "brands"
+    },
+    {
+     "kind": "label",
+     "text": "Brand deals",
+     "emoji": "🤝",
+     "at": "brands",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "No guarantees, but the possibilities are kind of crazy.",
+   "highlight": [
+    "crazy"
+   ],
+   "beats": []
+  },
+  {
+   "say": "Click below to make your own with A-Pob AI.",
+   "beats": [
+    {
+     "kind": "end",
+     "at": "start",
+     "cta": "Click below 👇",
+     "sub": "Make your own with APOB AI"
+    }
+   ]
+  }
+ ]
+}

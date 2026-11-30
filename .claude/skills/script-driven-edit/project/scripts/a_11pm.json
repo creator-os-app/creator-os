@@ -1,0 +1,112 @@
+{
+  "name": "a_11pm",
+  "demo_note": "Travel demo: customer asks about Bali package, AI qualifies, quotes Rp 5.8M, offers to hold.",
+  "lines": [
+    {
+      "say": "If a customer messages your business at 11pm… who's answering?",
+      "highlight": [
+        "answering"
+      ],
+      "beats": [
+        {
+          "kind": "label",
+          "text": "11:06 PM",
+          "emoji": "🌙",
+          "at": "messages",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "Because every chat you reply to the next morning is probably a sale you already lost.",
+      "highlight": [
+        "lost"
+      ],
+      "beats": [
+        {
+          "kind": "label",
+          "text": "Sale lost",
+          "emoji": "❌",
+          "at": "sale",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "This is Cekat.AI. It answers your WhatsApp, Instagram and TikTok chats, 24/7.",
+      "highlight": [
+        "24/7"
+      ],
+      "beats": [
+        {
+          "kind": "channels",
+          "at": "whatsapp",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "Watch this. A customer asks about a Bali honeymoon package. It asks the right questions, quotes the real price, and offers to hold the booking.",
+      "beats": [
+        {
+          "kind": "demo",
+          "src": "demos/travel.mp4",
+          "from": 0,
+          "at": "start",
+          "until": "next",
+          "rate": 1.8
+        },
+        {
+          "kind": "label",
+          "text": "Qualifies the lead",
+          "emoji": "✅",
+          "at": "questions",
+          "until": "price"
+        },
+        {
+          "kind": "label",
+          "text": "Real pricing",
+          "emoji": "💰",
+          "at": "price",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "And when they're ready to buy, it hands them straight to your team.",
+      "beats": [
+        {
+          "kind": "label",
+          "text": "Human handoff",
+          "emoji": "🙋",
+          "at": "hands",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "Over 3,000 businesses across Asia already use it.",
+      "beats": [
+        {
+          "kind": "logos",
+          "at": "start",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "Setup takes 10 minutes, and there's a 14-day free trial. Link in caption.",
+      "highlight": [
+        "free"
+      ],
+      "beats": [
+        {
+          "kind": "end",
+          "at": "start",
+          "cta": "Start your free trial",
+          "sub": "10-min setup · 14 days free 👇"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+ "name": "apob_2_face_swap",
+ "brand": {
+  "logo": "brands/apob/logo.png",
+  "primary": "#e62956",
+  "light": "#ff7a98",
+  "dark": "#09090c",
+  "glow": "#3a0d1a",
+  "bg": "#150a0f"
+ },
+ "lines": [
+  {
+   "say": "Same video. Different face.",
+   "highlight": [
+    "face"
+   ],
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "nopip": true,
+     "src": "brands/apob/mine/swap_split.mp4",
+     "at": "start",
+     "until": "next"
+    }
+   ]
+  },
+  {
+   "say": "Left is me. The right is also me. Just not my face.",
+   "beats": []
+  },
+  {
+   "say": "I uploaded my clip to A-Pob AI, opened Video Face Swap, picked a character I made, and hit generate.",
+   "beats": [
+    {
+     "kind": "demo",
+     "clips": [
+      {
+       "src": "brands/apob/mine/rec_face_swap.mp4",
+       "from": 5,
+       "rate": 2.5
+      },
+      {
+       "src": "brands/apob/mine/rec_face_swap.mp4",
+       "from": 24,
+       "rate": 2,
+       "at": "picked"
+      },
+      {
+       "src": "brands/apob/mine/rec_face_swap.mp4",
+       "from": 166,
+       "rate": 1.3,
+       "at": "generate"
+      }
+     ],
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Video Face Swap",
+     "emoji": "🎭",
+     "at": "opened",
+     "until": "picked"
+    },
+    {
+     "kind": "label",
+     "text": "Pick a character",
+     "emoji": "👤",
+     "at": "picked",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Look at the head turns, the lighting, it actually holds up.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/swap_leo_loop.mp4",
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "100% AI face",
+     "emoji": "🤯",
+     "at": "lighting",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "And I can swap in a totally different character any time.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/swap_mia.mp4",
+     "at": "swap",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Any character",
+     "emoji": "🔁",
+     "at": "different",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Click below to try it on your own videos.",
+   "beats": [
+    {
+     "kind": "end",
+     "at": "start",
+     "cta": "Click below 👇",
+     "sub": "Try APOB AI face swap"
+    }
+   ]
+  }
+ ]
+}

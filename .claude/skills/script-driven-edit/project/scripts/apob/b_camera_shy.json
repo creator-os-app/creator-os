@@ -1,0 +1,135 @@
+{
+ "name": "apob_b_camera_shy",
+ "brand": {
+  "logo": "brands/apob/logo.png",
+  "primary": "#e62956",
+  "light": "#ff7a98",
+  "dark": "#09090c",
+  "glow": "#3a0d1a",
+  "bg": "#150a0f"
+ },
+ "lines": [
+  {
+   "say": "If you want to grow a page but hate being on camera, watch this.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "No camera needed",
+     "emoji": "📵",
+     "at": "camera",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "This girl, she's not real. I made her with A-Pob AI.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/coffee_i2v.mp4",
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "AI-generated",
+     "emoji": "🤖",
+     "at": "real",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "You create your own AI character, then turn her into photos and videos,",
+   "beats": [
+    {
+     "kind": "demo",
+     "clips": [
+      {
+       "src": "brands/apob/mine/rec_photo_gen.mp4",
+       "rate": 2.5
+      },
+      {
+       "src": "brands/apob/mine/photo_gym.mp4",
+       "at": "photos"
+      },
+      {
+       "src": "brands/apob/mine/beach_i2v.mp4",
+       "at": "videos"
+      }
+     ],
+     "at": "start",
+     "until": "next"
+    },
+    {
+     "kind": "label",
+     "text": "Photos → Videos",
+     "emoji": "🎬",
+     "at": "photos",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "any outfit with any scene.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "Any outfit, any scene",
+     "emoji": "👗",
+     "at": "start",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Same character every single time, so your page stays consistent.",
+   "highlight": [
+    "consistent"
+   ],
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "clips": [
+      {
+       "src": "brands/apob/mine/photo_city.mp4"
+      },
+      {
+       "src": "brands/apob/mine/photo_coffee.mp4",
+       "at": "single"
+      },
+      {
+       "src": "brands/apob/mine/photo_beach.mp4",
+       "at": "page"
+      }
+     ],
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Same face, every post",
+     "emoji": "🔁",
+     "at": "start",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "And the best part, it's free to start.",
+   "highlight": [
+    "free"
+   ],
+   "beats": [
+    {
+     "kind": "end",
+     "at": "start",
+     "cta": "Click below 👇",
+     "sub": "Free to start with APOB AI"
+    }
+   ]
+  }
+ ]
+}

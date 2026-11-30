@@ -35,9 +35,18 @@ while read -r name repo sha mode; do
 done < "$LOCK"
 
 # Python packages the editing scripts need (faster-whisper for word-timed transcripts, Pillow + numpy for frames)
-if ! python3 -c 'import faster_whisper, PIL, numpy' 2>/dev/null; then
-  python3 -m pip install -q faster-whisper pillow numpy >/dev/null 2>&1 && echo "installed faster-whisper, pillow, numpy" || { echo "WARNING: python packages install failed (transcription/captions will not run)" >&2; fail=1; }
+if ! python3 -c 'import faster_whisper, PIL, numpy, rapidfuzz' 2>/dev/null; then
+  python3 -m pip install -q faster-whisper pillow numpy rapidfuzz >/dev/null 2>&1 && echo "installed faster-whisper, pillow, numpy" || { echo "WARNING: python packages install failed (transcription/captions will not run)" >&2; fail=1; }
 fi
+# Script-driven edit project (Remotion): install node packages only when its package files changed
+cd "${CLAUDE_PROJECT_DIR:-.}/.claude/skills/script-driven-edit/project" 2>/dev/null && {
+  h=node_modules/.session-start.sha256
+  if ! sha256sum --check --status "$h" 2>/dev/null; then
+    rm -f "$h"
+    if npm install --no-audit --no-fund --loglevel=error >/dev/null 2>&1; then sha256sum package.json package-lock.json > "$h" || rm -f "$h"; echo "script-driven-edit packages installed"; else echo "WARNING: npm install failed for script-driven-edit" >&2; fi
+  fi
+}
+cd "${CLAUDE_PROJECT_DIR:-.}"
 # The transcription model downloads from huggingface.co; the xet backend is blocked by the proxy
 [ -n "${CLAUDE_ENV_FILE:-}" ] && ! grep -q HF_HUB_DISABLE_XET "$CLAUDE_ENV_FILE" 2>/dev/null && echo 'export HF_HUB_DISABLE_XET=1' >> "$CLAUDE_ENV_FILE"
 

@@ -1,0 +1,159 @@
+{
+ "name": "apob_4_tutorial",
+ "brand": {
+  "logo": "brands/apob/logo.png",
+  "primary": "#e62956",
+  "light": "#ff7a98",
+  "dark": "#09090c",
+  "glow": "#3a0d1a",
+  "bg": "#150a0f"
+ },
+ "lines": [
+  {
+   "say": "This is Mia. She's not real, and she already has a full content feed.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "clips": [
+      {
+       "src": "brands/apob/mine/coffee_i2v.mp4"
+      },
+      {
+       "src": "brands/apob/mine/photo_gym.mp4",
+       "at": "real"
+      },
+      {
+       "src": "brands/apob/mine/photo_city.mp4",
+       "at": "full"
+      }
+     ],
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "Not real",
+     "emoji": "🤖",
+     "at": "real",
+     "until": "full"
+    }
+   ]
+  },
+  {
+   "say": "Here's exactly how I made her with A-Pob AI.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "3 steps",
+     "emoji": "🎓",
+     "at": "exactly",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Step one: create your character. Describe her look, her style, and her niche.",
+   "beats": [
+    {
+     "kind": "demo",
+     "clips": [
+      {
+       "src": "brands/apob/mine/rec_photo_gen.mp4",
+       "rate": 2
+      },
+      {
+       "src": "brands/apob/mine/photo_gym.mp4",
+       "line": 4,
+       "at": "start"
+      },
+      {
+       "src": "brands/apob/mine/photo_coffee.mp4",
+       "line": 4,
+       "at": "same"
+      },
+      {
+       "src": "brands/apob/mine/photo_beach.mp4",
+       "line": 4,
+       "at": "outfit"
+      },
+      {
+       "src": "brands/apob/mine/photo_city.mp4",
+       "line": 4,
+       "at": "scene"
+      },
+      {
+       "src": "brands/apob/mine/rec_i2v_coffee.mp4",
+       "line": 5,
+       "at": "start",
+       "rate": 2.5
+      }
+     ],
+     "at": "start",
+     "until": "next2"
+    },
+    {
+     "kind": "label",
+     "text": "Step 1: Create",
+     "emoji": "1️⃣",
+     "at": "start",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Step two: generate photos. Same face, any outfit, any scene.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "Step 2: Generate",
+     "emoji": "2️⃣",
+     "at": "start",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Step three: bring her to life with Image to Video.",
+   "beats": [
+    {
+     "kind": "label",
+     "text": "Step 3: Animate",
+     "emoji": "3️⃣",
+     "at": "start",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Now I can make content for her page without a camera, a studio, or a photoshoot.",
+   "beats": [
+    {
+     "kind": "demo",
+     "full": true,
+     "src": "brands/apob/mine/beach_i2v.mp4",
+     "at": "start",
+     "until": "end"
+    },
+    {
+     "kind": "label",
+     "text": "No camera needed",
+     "emoji": "📵",
+     "at": "camera",
+     "until": "end"
+    }
+   ]
+  },
+  {
+   "say": "Click below to make your own.",
+   "beats": [
+    {
+     "kind": "end",
+     "at": "start",
+     "cta": "Click below 👇",
+     "sub": "Make your own with APOB AI"
+    }
+   ]
+  }
+ ]
+}

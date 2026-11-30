@@ -5,6 +5,7 @@ Claude Code skills, scripts and standing rules for Tristen's UGC video editing.
 | Skill | What it is |
 |---|---|
 | `ugc-edit-toolkit` | The shared workflow + all scripts (transcribe, captions, cutaways, B-roll inserts, audio, QC) and lessons learned |
+| `script-driven-edit` | The cekat-ads auto-edit: script as JSON, film lines with retakes, best take per line chosen automatically, Remotion render with captions/labels/demos/end card; also the teleprompter script format |
 | `apob-blonde-swap` | APOB reels: replace the brunette AI character with the blonde one |
 | `lumimeds-cutaway-edits` | LumiMeds videos matched to reference videos (no other woman, no flashes) |
 | `promocut-app-videos` | PromoCut app promo: phone screen cutaways, logo overlay, end card |
@@ -17,6 +18,8 @@ Plus 12 external skills (ghost-editor, claude-shorts, iart-ai packs) installed a
 ## How a new session gets everything
 `.claude/settings.json` runs `.claude/hooks/session-start.sh` (cloud sessions only): installs the pinned external skills,
 `yt-dlp`, and the Python packages the scripts need. The skills in `.claude/skills/` and `CLAUDE.md` are picked up automatically.
+
+See `docs/SESSIONS.md` for a map of the old sessions, what is still open, and what can be ignored.
 
 ## Adding a new brand
 After a job, copy the closest playbook folder, fill in the brief rules, the approach, the checks and the open issues,

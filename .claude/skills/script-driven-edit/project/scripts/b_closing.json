@@ -1,0 +1,87 @@
+{
+  "name": "b_closing",
+  "demo_note": "Retail demo.",
+  "lines": [
+    {
+      "say": "One of our customers went from closing under 20% of chats… to over 40%.",
+      "beats": [
+        {
+          "kind": "stat",
+          "from": 20,
+          "to": 40,
+          "caption": "closing rate · Nature Craft Indonesia",
+          "at": "start",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "And their revenue went up 50%.",
+      "highlight": [
+        "50%"
+      ],
+      "beats": [
+        {
+          "kind": "label",
+          "text": "+50% revenue",
+          "emoji": "📈",
+          "at": "revenue",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "The difference? Cekat.AI replies to every customer instantly, day or night, and follows up so leads don't go cold.",
+      "beats": [
+        {
+          "kind": "demo",
+          "src": "demos/retail.mp4",
+          "from": 0,
+          "at": "cekat",
+          "until": "next",
+          "rate": 1.5
+        },
+        {
+          "kind": "label",
+          "text": "Instant replies",
+          "emoji": "⚡",
+          "at": "instantly",
+          "until": "follow"
+        },
+        {
+          "kind": "label",
+          "text": "Auto follow-up",
+          "emoji": "🔁",
+          "at": "follows",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "When someone's ready to buy, your team takes over.",
+      "beats": [
+        {
+          "kind": "label",
+          "text": "Auto-handoff",
+          "emoji": "🙋",
+          "at": "team",
+          "until": "end"
+        }
+      ]
+    },
+    {
+      "say": "Try it free for 14 days. Link in caption.",
+      "highlight": [
+        "free"
+      ],
+      "beats": [
+        {
+          "kind": "end",
+          "at": "start",
+          "cta": "Try Cekat.AI free",
+          "sub": "14 days free · Link in caption 👇"
+        }
+      ]
+    }
+  ]
+}
