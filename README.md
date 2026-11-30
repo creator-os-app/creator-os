@@ -11,6 +11,7 @@ Claude Code skills, scripts and standing rules for Tristen's UGC video editing.
 | `promocut-app-videos` | PromoCut app promo: phone screen cutaways, logo overlay, end card |
 | `munchies-lifestyle-videos` | MUNCHIES! lifestyle testimonial: product-first open, captions, optional music |
 | `humecare-brand-fixes` | HumeCare / HumeCare+ brief rules and cap, and the native rebuild of a finished video with a corrected on-screen name |
+| `abstract-chimp-fission` | Abstract Chimp / Fission shoes: Script 1 hook variants + Script 2 direct cut, v1/v2 with website B-roll, brand-name caption fixes |
 | `solisrx-hook-variations` | SOLISRX A/B videos, hook variations, price-free B-roll, Muse handoff |
 
 Plus 12 external skills (ghost-editor, claude-shorts, iart-ai packs) installed at session start from `.claude/skills.lock`
