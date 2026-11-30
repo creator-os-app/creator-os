@@ -26,3 +26,7 @@
 
 ## Dead space (Tristen fixed this by hand, Nov 30)
 - Do not leave dead air at the start or in pauses: begin ~0.1-0.15 s before the first spoken word and tighten pauses > 0.4 s. He re-cut the HumeCare+ rebuild to remove the start gap even though it matched the original.
+
+## Stutter at cut joins (Nov 30)
+- Padding each sentence cut (head/tail) makes neighbouring segments overlap when there is no pause: the audio repeats a word. Merge/clamp joins so a segment never starts before the previous one ends, and re-transcribe the finished audio to check for adjacent repeated words. Tristen heard this in Abstract Chimp Script 2 ("flat" twice).
+- He prefers product colourway photos over exercise/random-person footage as B-roll.

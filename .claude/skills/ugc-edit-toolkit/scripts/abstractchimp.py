@@ -75,6 +75,14 @@ def plan(name):
 
 def build_base(name, out):
     segs, demo = plan(name)
+    # never replay source audio at a join: where the next segment starts before the previous one ended, move the cut to the middle
+    fixed = [list(segs[0])]
+    for c, a, b in segs[1:]:
+        pc, pa, pb = fixed[-1]
+        if c == pc and a < pb:
+            mid = (a + pb) / 2; fixed[-1][2] = mid; a = mid
+        fixed.append([c, a, b])
+    segs = [tuple(x) for x in fixed]
     clips = sorted({c for c, _, _ in segs}); idx = {c: i for i, c in enumerate(clips)}
     cmd = ['ffmpeg', '-v', 'error', '-y']
     for c in clips: cmd += ['-i', f'ac/t{c}.mp4']
@@ -114,25 +122,27 @@ def clamp(a, b, dmap, minlen=0.7):
 
 
 def cues(name, words, dmap, total):
-    """B-roll windows for v2: dicts(t0,t1,kind,src,ss)"""
+    """B-roll windows for v2: colourway photos only (no exercise video)"""
     out = []
     def add(a, b, kind, src, ss=0.0):
-        r = clamp(a, b, dmap)
+        r = clamp(a, b, dmap, 0.5)
         if r: out.append(dict(t0=r[0], t1=r[1], kind=kind, src=src, ss=ss))
+    def seq(a, b, imgs):
+        step = (b - a) / len(imgs)
+        for k, im in enumerate(imgs): add(a + k * step, a + (k + 1) * step, 'img', M + im)
+    C = ['black_1.jpg', 'cream_0.jpg', 'white_0.jpg']
     if name.startswith('s1'):
         g = find(words, 'all day every day'); d = find(words, 'walking my dog')
-        if g and d: add(g[0] - 0.1, d[1] + 0.15, 'vid', M + 'product_video.mp4', 9.8)
+        if g and d: seq(g[0] - 0.1, d[1] + 0.15, ['black_4.jpg', 'cream_4.jpg', 'white_1.jpg', 'black_1.jpg'])
         p = find(words, 'Your feet are gonna')
-        if p:
-            for k, im in enumerate(('black_1.jpg', 'cream_0.jpg', 'white_0.jpg')): add(p[0] - 0.05 + k * 0.9, p[0] - 0.05 + (k + 1) * 0.9, 'img', M + im)
+        if p: seq(p[0] - 0.05, p[0] + 2.65, C)
     else:
         f = find(words, 'from Abstract Chimp')
         if f: add(f[0] - 0.4, f[1] + 0.1, 'img', M + 'black_0.jpg')
         p = find(words, 'only $85')
-        if p:
-            for k, im in enumerate(('black_1.jpg', 'cream_0.jpg', 'white_0.jpg')): add(p[0] - 0.1 + k * 0.8, p[0] - 0.1 + (k + 1) * 0.8, 'img', M + im)
+        if p: seq(p[0] - 0.1, p[0] + 2.3, C)
         g = find(words, 'absolute game changer')
-        if g: add(g[0] - 0.1, g[1] + 0.3, 'vid', M + 'product_video.mp4', 10.5)
+        if g: seq(g[0] - 0.1, g[1] + 0.3, ['white_4.jpg', 'cream_1.jpg', 'black_0.jpg'])
     return out
 
 
