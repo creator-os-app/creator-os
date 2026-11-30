@@ -23,3 +23,6 @@
 
 ## Measured lesson (style_card, Nov 30)
 - LumiMeds Video 2 "Biological age": the reference runs ~38 cuts/min with a cut at 0.2 s; my edit ran 13 cuts/min with the first cut at 6.1 s and was ~25% darker. Video 1 was close on pacing. Always run `style_card.py --vs` against the reference before delivering a reference-matched edit.
+
+## Dead space (Tristen fixed this by hand, Nov 30)
+- Do not leave dead air at the start or in pauses: begin ~0.1-0.15 s before the first spoken word and tighten pauses > 0.4 s. He re-cut the HumeCare+ rebuild to remove the start gap even though it matched the original.
