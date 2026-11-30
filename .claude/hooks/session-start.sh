@@ -34,6 +34,20 @@ while read -r name repo sha mode; do
   rm -rf "$tmp"
 done < "$LOCK"
 
+# App dependencies (Next.js app). Runs only when package.json / package-lock.json / this script changed
+# since the last successful install. The hash file lives in node_modules, so it disappears with the packages.
+cd "${CLAUDE_PROJECT_DIR:-.}"
+hashes=node_modules/.session-start.sha256
+if ! sha256sum --check --status "$hashes" 2>/dev/null; then
+  rm -f "$hashes"
+  if npm install --no-audit --no-fund --loglevel=error; then
+    sha256sum .claude/hooks/session-start.sh package.json package-lock.json > "$hashes" || rm -f "$hashes"
+    echo "app dependencies installed"
+  else
+    echo "WARNING: npm install failed; typecheck and build will not work until it is fixed" >&2
+  fi
+fi
+
 # yt-dlp: command-line downloader for video/audio links (pinned)
 if ! python3 -c 'import importlib.metadata as m,sys; sys.exit(0 if m.version("yt-dlp")=="2026.11.23" else 1)' 2>/dev/null; then
   python3 -m pip install -q "yt-dlp==2026.11.23" >/dev/null 2>&1 && echo "installed yt-dlp 2026.11.23" || { echo "WARNING: yt-dlp install failed" >&2; fail=1; }
