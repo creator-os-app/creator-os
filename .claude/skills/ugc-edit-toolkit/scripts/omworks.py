@@ -57,10 +57,10 @@ def build(parts,out):
     r=subprocess.run(cmd+['-filter_complex',';'.join(fc),'-map','[v]','-map','[a]','-c:v','libx264','-crf','10','-preset','fast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k',out],capture_output=True,text=True)
     if r.returncode: print(r.stderr[-1500:]); raise SystemExit
     return words,off,segs
-def app_inserts(src,ins,out):
+def app_inserts(src,ins,out,appsrc='APP1'):
     cmd=['ffmpeg','-v','error','-y','-i',src]; fc=[]; cur='[0:v]'
     for k,(a,b,ss) in enumerate(ins,1):
-        cmd+=['-ss',f'{ss}','-t',f'{b-a+0.2:.2f}','-i','om/APP1.mp4']
+        cmd+=['-ss',f'{ss}','-t',f'{b-a+0.2:.2f}','-i',f'om/{appsrc}.mp4']
         fc.append(f"[{k}:v]setpts=PTS-STARTPTS+{a}/TB,fps={FPS},scale={W}:-2:in_range=pc:out_range=tv,crop={W}:{H}:0:70,setsar=1,format=yuv420p[i{k}]")
         fc.append(f"{cur}[i{k}]overlay=enable='between(t,{a:.3f},{b:.3f})':eof_action=pass[o{k}]"); cur=f'[o{k}]'
     r=subprocess.run(cmd+['-filter_complex',';'.join(fc),'-map',cur,'-map','0:a','-c:v','libx264','-crf','12','-preset','fast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','copy',out],capture_output=True,text=True)
@@ -68,6 +68,8 @@ def app_inserts(src,ins,out):
 V={'v1':dict(out='omi-v1-redo-final',parts=[('V1',0,99,'talk')],app=[('Pulls out the important',-0.1,'read later',0.3,21.8)]),
    'v2':dict(out='omi-v2-chair-final',parts=[('V2',0,11.2,'talk'),('CHAIR',14.55,25.7,'raw'),('V2',11.25,99,'talk')],app=[]),
    'v3':dict(out='omi-v3-barber-final',parts=[('V3a',0,99,'talk')],app=[('the app gives me',-0.15,'the whole summary',0.35,21.8)]),
+   'v3r':dict(out='omi-v3-barber-rev2',hook='v3',pill='press it once to capture',parts=[('V3a',0,15.8,'talk'),('PK_REC',4.15,5.8,'talk'),('V3a',17.85,21.62,'talk'),('PK_ASK',5.25,9.2,'talk'),('V3a',23.8,25.7,'talk'),('V3a',27.35,99,'talk')],app=[('the app gives me',-0.15,'the whole summary',0.35,21.8)]),
+   'v2r':dict(out='omi-v2-chair-rev2',hook='v2',pill=None,hold=2.5,parts=[('V2',0,11.2,'talk'),('CHAIR',14.55,25.7,'raw'),('V2',11.25,12.95,'talk'),('PK_CLOSE',1.3,99,'talk')],app=[('link below',-0.15,None,0,2.5)],appsrc='BDAY2'),
    'v4':dict(out='omi-v4-30ideas-final',parts=[('V4',0,99,'talk')],app=[("it's all waiting in the",-0.2,'organized',0.2,8.0)])}
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
@@ -99,15 +101,21 @@ HOOKS={'v1':('Barbers hear everything','and forget half of it'),'v2':('30 ideas 
 PILLS={'v1':'press once to capture','v3':'press it once to capture','v4':'press once to capture'}
 def render(key):
     c=V[key]; base=f'build/om_{key}.mp4'; words,total,segs=build(c['parts'],base)
+    if c.get('hold'):
+        ext=f'build/om_{key}_ext.mp4'; hd=c['hold']
+        r=subprocess.run(['ffmpeg','-v','error','-y','-i',base,'-filter_complex',f'[0:v]tpad=stop_mode=clone:stop_duration={hd}[v];[0:a]apad=pad_dur={hd}[a]','-map','[v]','-map','[a]','-c:v','libx264','-crf','10','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k',ext],capture_output=True,text=True)
+        if r.returncode: print(r.stderr[-800:]); raise SystemExit
+        base=ext; total+=hd
     ins=[]
     for p0,o0,p1,o1,ss in c['app']:
-        a=find(words,p0)[0]+o0; b=find(words,p1)[1]+o1; ins.append((max(a,0.5),min(b,total-0.6),ss))
+        a=find(words,p0)[0]+o0; b=total if p1 is None else min(find(words,p1)[1]+o1,total-0.6); ins.append((max(a,0.5),b,ss))
     print(key,'dur',round(total,1),'segs',[(s[0],round(s[1],1),round(s[2],1)) for s in segs],'app',[(round(a,1),round(b,1)) for a,b,_ in ins])
     tmp=f'build/om_{key}_ins.mp4'; src=base
-    if ins: app_inserts(base,ins,tmp); src=tmp
+    if ins: app_inserts(base,ins,tmp,c.get('appsrc','APP1')); src=tmp
     out=f"out/{c['out']}.mp4"
-    cs=chunks(words); HK=hook_img(*HOOKS[key]); t_is=find(words,'this is omi')[0]; PL=[(t_is-0.05,t_is+1.8,pill_img('This is Omi'))]
-    if key in PILLS: a_,b_=find(words,PILLS[key]); PL.append((a_-0.1,b_+0.5,pill_img('Press once to capture')))
+    cs=chunks(words); hk_=c.get('hook',key); HK=hook_img(*HOOKS[hk_]); t_is=find(words,'this is omi')[0]; PL=[(t_is-0.05,t_is+1.8,pill_img('This is Omi'))]
+    pk_=c['pill'] if 'pill' in c else PILLS.get(key)
+    if pk_: a_,b_=find(words,pk_); PL.append((a_-0.1,b_+0.5,pill_img('Press once to capture')))
     rd=subprocess.Popen(['ffmpeg','-v','error','-i',src,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
     wr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',src,'-map','0:v','-map','1:a','-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-crf','17','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','copy','-shortest',out],stdin=subprocess.PIPE)
     n=0

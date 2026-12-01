@@ -22,3 +22,10 @@ The app screen shows his real notes ("Hair Appointment and Gaming", "Punky's Hea
 
 ## Build
 `scripts/omworks.py <v1|v2|v3|v4>`; needs `om/<NAME>.mp4` (V1, V2, V3a, V4, CHAIR, APP1) and `tx/om_<NAME>.json` word timings.
+
+## Revision round (Muse packet bebj3f, Dec 1): Nik approved V1 redo; two revisions
+Run `omworks.py v3r` and `omworks.py v2r` (pickups `omi-pickup-*.mp4` and `omi-app-birthday-reminder-screen(-v2).mp4` from the Omi folder, saved locally as PK_REC, PK_ASK, PK_CLOSE, BDAY2). Outputs `omi-v3-barber-rev2.mp4`, `omi-v2-chair-rev2.mp4`.
+- Barber rev2: swap "And it remembers every word for me" for pickup "It records when I press it" (the take's own "This is Omi" stays; do not say it twice); swap the ask line for the pickup "With Omi Pro, I can ask it what he wanted, and it tells me"; cut "They're going fast though" (Nik: no scarcity lines); ends "...Omi takes the notes. Link below."
+- Chair rev2: base final up to "It caught that mid-shift", then pickup "No phone, no notes, it just saved. Link below."; face through "saved", then the birthday app screen (transcript: birthday, December 3, Lego set, Chase Mergel's birthday) under "Link below" and held 2.5 s so the video ENDS on the app screen. Audio padded with silence; video held with tpad.
+- Pitfall again: a part's `hi` must be >= the last wanted word's Whisper END time (+ a bit) but below the next word's start, or the word is dropped and later phrase lookups fail.
+- Ambiguity I resolved by judgment: Muse's "OUT/IN" lines did not match the take; I replaced only the sentence that overclaims. If Nik wants the whole press stretch redone, rebuild with the pickup's "This is Omi".
