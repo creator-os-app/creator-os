@@ -59,17 +59,20 @@ def build(parts,out):
     return words,off,segs
 def app_inserts(src,ins,out,appsrc='APP1'):
     cmd=['ffmpeg','-v','error','-y','-i',src]; fc=[]; cur='[0:v]'
-    for k,(a,b,ss) in enumerate(ins,1):
-        cmd+=['-ss',f'{ss}','-t',f'{b-a+0.2:.2f}','-i',f'om/{appsrc}.mp4']
-        fc.append(f"[{k}:v]setpts=PTS-STARTPTS+{a}/TB,fps={FPS},scale={W}:-2:in_range=pc:out_range=tv,crop={W}:{H}:0:70,setsar=1,format=yuv420p[i{k}]")
+    for k,(a,b,ss,*rest) in enumerate(ins,1):
+        sv=rest[0] if rest else appsrc
+        cmd+=['-ss',f'{ss}','-t',f'{b-a+0.2:.2f}','-i',f'om/{sv}.mp4']
+        crop=(f'crop={W}:{H}:0:{45 if sv=="BDAYF" else 70}') if sv!='CHAIR' else 'null'
+        fc.append(f"[{k}:v]setpts=PTS-STARTPTS+{a}/TB,fps={FPS},scale={W}:-2:in_range=pc:out_range=tv,{crop},scale={W}:{H},setsar=1,format=yuv420p[i{k}]")
         fc.append(f"{cur}[i{k}]overlay=enable='between(t,{a:.3f},{b:.3f})':eof_action=pass[o{k}]"); cur=f'[o{k}]'
     r=subprocess.run(cmd+['-filter_complex',';'.join(fc),'-map',cur,'-map','0:a','-c:v','libx264','-crf','12','-preset','fast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','copy',out],capture_output=True,text=True)
     if r.returncode: print(r.stderr[-1500:]); raise SystemExit
 V={'v1':dict(out='omi-v1-redo-final',parts=[('V1',0,99,'talk')],app=[('Pulls out the important',-0.1,'read later',0.3,21.8)]),
    'v2':dict(out='omi-v2-chair-final',parts=[('V2',0,11.2,'talk'),('CHAIR',14.55,25.7,'raw'),('V2',11.25,99,'talk')],app=[]),
    'v3':dict(out='omi-v3-barber-final',parts=[('V3a',0,99,'talk')],app=[('the app gives me',-0.15,'the whole summary',0.35,21.8)]),
-   'v3r':dict(out='omi-v3-barber-rev2',hook='v3',pill='press it once to capture',parts=[('V3a',0,15.8,'talk'),('PK_REC',4.15,5.8,'talk'),('V3a',17.85,21.62,'talk'),('PK_ASK',5.25,9.2,'talk'),('V3a',23.8,25.7,'talk'),('V3a',27.35,99,'talk')],app=[('the app gives me',-0.15,'the whole summary',0.35,21.8)]),
+   'v3r':dict(out='omi-v3-barber-rev2',hook='v3',pill='press it once to capture',parts=[('V3a',0,16.05,'talk'),('PK_REC',4.15,5.8,'talk'),('V3a',17.85,21.62,'talk'),('PK_ASK',5.25,9.2,'talk'),('V3a',23.8,25.7,'talk'),('V3a',27.35,99,'talk')],app=[('the app gives me',-0.15,'the whole summary',0.35,21.8)]),
    'v2r':dict(out='omi-v2-chair-rev2',hook='v2',pill=None,hold=2.5,parts=[('V2',0,11.2,'talk'),('CHAIR',14.55,25.7,'raw'),('V2',11.25,12.95,'talk'),('PK_CLOSE',1.3,99,'talk')],app=[('link below',-0.15,None,0,2.5)],appsrc='BDAY2'),
+   'v2s':dict(out='omi-v2-chair-rev4',hook='v2',pill=None,zoomsegs=[1],parts=[('V2',0,12.95,'talk'),('PK_CLOSE',1.3,99,'talk')],app=[('now i just say it out loud',-0.05,None,0,14.8,'CHAIR',2.26),('midshift',-0.05,'^no',0.12,17.0)],appsrc='BDAYF'),
    'v4':dict(out='omi-v4-30ideas-final',parts=[('V4',0,99,'talk')],app=[("it's all waiting in the",-0.2,'organized',0.2,8.0)])}
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
@@ -107,12 +110,19 @@ def render(key):
         if r.returncode: print(r.stderr[-800:]); raise SystemExit
         base=ext; total+=hd
     ins=[]
-    for p0,o0,p1,o1,ss in c['app']:
-        a=find(words,p0)[0]+o0; b=total if p1 is None else min(find(words,p1)[1]+o1,total-0.6); ins.append((max(a,0.5),b,ss))
-    print(key,'dur',round(total,1),'segs',[(s[0],round(s[1],1),round(s[2],1)) for s in segs],'app',[(round(a,1),round(b,1)) for a,b,_ in ins])
+    for p0,o0,p1,o1,ss,*rest in c['app']:
+        a=find(words,p0)[0]+o0
+        if rest and rest[0]=='CHAIR': ins.append((max(a,0.5),a+rest[1],ss,'CHAIR')); continue
+        b=total if p1 is None else (find(words,p1[1:])[0]+o1 if p1.startswith('^') else min(find(words,p1)[1]+o1,total-0.6)); ins.append((max(a,0.5),b,ss))
+    print(key,'dur',round(total,1),'segs',[(s[0],round(s[1],1),round(s[2],1)) for s in segs],'app',[(round(a,1),round(b,1)) for a,b,*_ in ins])
     tmp=f'build/om_{key}_ins.mp4'; src=base
     if ins: app_inserts(base,ins,tmp,c.get('appsrc','APP1')); src=tmp
     out=f"out/{c['out']}.mp4"
+    zw=[]; cum=0.0
+    for i_,sg in enumerate(segs):
+        d_=sg[2]-sg[1]
+        if i_ in c.get('zoomsegs',[]): zw.append((cum,cum+d_))
+        cum+=d_
     cs=chunks(words); hk_=c.get('hook',key); HK=hook_img(*HOOKS[hk_]); t_is=find(words,'this is omi')[0]; PL=[(t_is-0.05,t_is+1.8,pill_img('This is Omi'))]
     pk_=c['pill'] if 'pill' in c else PILLS.get(key)
     if pk_: a_,b_=find(words,pk_); PL.append((a_-0.1,b_+0.5,pill_img('Press once to capture')))
@@ -123,6 +133,8 @@ def render(key):
         b=rd.stdout.read(W*H*3)
         if len(b)<W*H*3: break
         t=n/FPS; fr=Image.fromarray(np.frombuffer(b,np.uint8).reshape(H,W,3).copy()).convert('RGBA')
+        if any(a_<=t<b_ for a_,b_ in zw):
+            z=1.09; w2,h2=W/z,H/z; y0=min(max(560-h2/2,0),H-h2); fr=fr.convert('RGB').crop((int((W-w2)/2),int(y0),int((W+w2)/2),int(y0+h2))).resize((W,H),Image.BICUBIC).convert('RGBA')
         if t<3.5: fr.alpha_composite(HK,(50,80))
         for a_,b_,im in PL:
             if a_<=t<b_: fr.alpha_composite(im,((W-im.width)//2,90)); break
