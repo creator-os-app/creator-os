@@ -37,3 +37,7 @@
 
 ## Check Crosswalk before answering style questions (Nov 30)
 - Omi: I built with no captions per the first packet, Tristen asked "am I not supposed to add captions?" and Muse had already posted an addendum reversing that. Read new Muse posts before replying about style.
+
+## Never end on the last word (Dec 1)
+- When a creator's own tight cut ends the instant the last word does, he says it feels cut off. Always keep ~0.8-1.0 s of the natural take after the last word (from the raw file, same offset) before the video ends. Seen on Public Locomotion, Earth Wave.
+- Uploaded files may not use the names in the packet: search Drive by brand + R2/date, not only by packet filename.
