@@ -15,6 +15,7 @@ Claude Code skills, scripts and standing rules for Tristen's UGC video editing.
 | `altrx-sermorelin-videos` | altRx sermorelin V01-V03: hook, price-with-"if prescribed", logo placement, caption fixes |
 | `omi-barber-videos` | Omi pendant barber videos: V1 revision, Chair, Barber, 30 Ideas; reference style (captions, hook banner, pills, app cut-in) |
 | `earth-wave-tallow-clay` | Earth Wave round 2: his tight cuts + B-roll inserts, line-up rules, end-tail lesson |
+| `mindchuk-videos` | MindChuk 4 native-look videos: his talking heads + thread/feed screen recordings, masking/banners/AI-note rules |
 | `abstract-chimp-fission` | Abstract Chimp / Fission shoes: Script 1 hook variants + Script 2 direct cut, v1/v2 with website B-roll, brand-name caption fixes |
 | `solisrx-hook-variations` | SOLISRX A/B videos, hook variations, price-free B-roll, Muse handoff |
 

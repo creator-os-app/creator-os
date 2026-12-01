@@ -41,3 +41,6 @@
 ## Never end on the last word (Dec 1)
 - When a creator's own tight cut ends the instant the last word does, he says it feels cut off. Always keep ~0.8-1.0 s of the natural take after the last word (from the raw file, same offset) before the video ends. Seen on Public Locomotion, Earth Wave.
 - Uploaded files may not use the names in the packet: search Drive by brand + R2/date, not only by packet filename.
+
+## Screen recordings (Dec 1)
+- Crop notification banners with margin and verify the crop frame by frame (a 190 px crop still showed a client's banner text; 250 px hid it). Template-match risky on-screen text (aidet.py) instead of eyeballing sheets. His own personal content stays unless he says otherwise; the brand's hard rules still get flagged.
