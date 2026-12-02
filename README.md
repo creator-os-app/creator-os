@@ -16,6 +16,8 @@ Claude Code skills, scripts and standing rules for Tristen's UGC video editing.
 | `omi-barber-videos` | Omi pendant barber videos: V1 revision, Chair, Barber, 30 Ideas; reference style (captions, hook banner, pills, app cut-in) |
 | `earth-wave-tallow-clay` | Earth Wave round 2: his tight cuts + B-roll inserts, line-up rules, end-tail lesson |
 | `mindchuk-videos` | MindChuk 4 native-look videos: his talking heads + thread/feed screen recordings, masking/banners/AI-note rules |
+| `oraku-seedance-videos` | Oraku Seedance 2.5 videos: talking head + generation recording + clip, round-2 revisions |
+| `lumimeds-roster-batch` | LumiMeds Roster 7 Tirzepatide talking heads: title + Clean Minimal captions, script alignment, closing swaps |
 | `abstract-chimp-fission` | Abstract Chimp / Fission shoes: Script 1 hook variants + Script 2 direct cut, v1/v2 with website B-roll, brand-name caption fixes |
 | `solisrx-hook-variations` | SOLISRX A/B videos, hook variations, price-free B-roll, Muse handoff |
 
