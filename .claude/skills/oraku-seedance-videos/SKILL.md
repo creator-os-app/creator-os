@@ -17,3 +17,11 @@ Selector windows: chair recording model list only at ~2.4-3.4 s (typed prompt ~9
 
 ## Flags raised on this job
 Walk recording's prompt reads "Terrier down a small town street at golden hour..." while he says "a man walking his dog": clip fits, typed text differs. Dog is Tristen's brindle Staffy (golden retriever before): Muse said correct.
+
+## Round 3 action batch (Dec 2): motorcycle, boxing, pool, car  (`scripts/ok3works.py <mc|bx|pl|car>`)
+Packets cwmlnh + rdcycz (final scripts) + jh72ub (takes) + cs9v6t (Tristen: IGNORE the 25-30 s target, natural length, never pad/stretch/hold). Deliverables oraku-r3-{motorcycle,boxing,pool,car}-review.mp4. Takes: `oraku-r3-take-*.mp4` (19-22 s); recordings `oraku-r3-recording-*`; clips `oraku-r3-clip-*` (9 s, 24 fps, no speech).
+- Beat: face hook -> clip full-screen on the visual description ("a rider, a bike, a coastal highway", "a resort dive... water droplets", "vintage muscle car... donut") -> screen recording (typed prompt card with "Seedance 2.5" + Generate; motorcycle also the model list at ~11.5-12.5 s; boxing adds "Making your video" at 2x on "built the entire scene") -> clip again on the reaction lines -> face for the closing. Clip windows are split so the two halves use different parts of the 9 s clip.
+- Rules: Oraku ONLY in the spoken closing: no on-screen pill/label with the name (round 2's "oraku.com" pill was copied from his old finals; the site name still shows inside the screen recordings' header). Clip audio mixed at ~0.14 under his voice (amix normalize=0). No end hold beyond 0.4 s.
+- Captions follow what he SAID (Seed/Sea Dance -> "Seedance 2.5", oracu/oracoo/orakoo -> Oraku / oraku.com): boxing "doesn't even exist", "the entire scene"; motorcycle "Creators paid thousands", "alongside them"; car "before I got my coffee cold", "cost a fortune".
+- Recording windows (REC_*): car typing with keyboard up (<8 s) shows a greyed Generate: use ss 7.9 (card + Generate, then progress at ~10 s).
+- Flags: boxing says "AI video" (his line); car prompt text does not mention the donut (clip does).
