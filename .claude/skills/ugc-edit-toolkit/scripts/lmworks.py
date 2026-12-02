@@ -25,7 +25,9 @@ def fix_asr(w):
     while i < len(w):
         a, b, t = w[i]; core = re.sub(r"[^A-Za-z]", '', t).lower(); tail = re.sub(r"^[A-Za-z']+", '', t)
         if core in ('ters', 'turs', 'ter', 'tears', 'terz', 'tirs', 'tirzs', 'tiers'): t = 'Tirz' + tail
-        elif core in ('cerme', 'serm', 'sirm', 'cerm'): t = 'Serm' + tail
+        elif core in ('cerme', 'serm', 'sirm', 'cerm', 'cirm', 'sherm'): t = 'Serm' + tail
+        elif core == 'tours': t = 'Tirz' + tail
+        elif core == 'mind' and i + 1 < len(w) and re.sub(r'[^A-Za-z]', '', w[i+1][2]).lower() == 'her': out.append([a, w[i+1][1], 'Reminder' + re.sub(r'^[A-Za-z]+', '', w[i+1][2])]); i += 2; continue
         elif core == 'abbots': t = 'habits' + tail
         elif t.startswith('.') and out and out[-1][2][-1:].isdigit(): out[-1][1] = b; out[-1][2] += t; i += 1; continue
         elif core == 'nad' and i + 1 < len(w) and re.sub(r"[^A-Za-z]", '', w[i+1][2]).lower() == 'plus':
@@ -36,6 +38,7 @@ def fix_asr(w):
 def _same(x, y):
     nx, ny = norm(x), norm(y)
     if nx == ny or NUMW.get(nx) == ny or NUMW.get(ny) == nx: return True
+    if (nx, ny) in (('skill', 'scale'), ('tirz', 'serm')): return True   # Muse verified these takes against the script word for word; ASR mis-hears
     return difflib.SequenceMatcher(None, nx, ny).ratio() >= 0.7
 def align(asr, script):
     """replace ASR spellings by the script's where they line up; return words + list of differences"""
@@ -88,6 +91,22 @@ def phrases(words):
         cur.append(w)
     if cur: cs.append(cur)
     return cs
+def sfx_track(total, times, path):
+    sr = 48000; n = int(total * sr); L = np.zeros(n); rng = np.random.default_rng(7)
+    def whoosh(t0):
+        m = int(0.38 * sr); tt = np.arange(m) / sr; x = rng.standard_normal(m); k = np.hanning(m)
+        lp = np.convolve(x, np.ones(40) / 40, 'same') * (0.4 + 2.5 * tt / 0.38); y = lp * np.sin(np.pi * tt / 0.38) ** 2 * 0.20
+        s0 = int(t0 * sr); e = min(n - s0, m)
+        if e > 0: L[s0:s0 + e] += y[:e]
+    def pop(t0):
+        m = int(0.09 * sr); tt = np.arange(m) / sr; y = np.sin(2 * np.pi * (520 - 2200 * tt) * tt) * np.exp(-tt * 38) * 0.22
+        s0 = int(t0 * sr); e = min(n - s0, m)
+        if e > 0: L[s0:s0 + e] += y[:e]
+    whoosh(0.12)
+    for t0 in times: pop(max(t0 - 0.02, 0.4))
+    import wave
+    y = np.clip(L, -1, 1); st = (np.stack([y, y], 1) * 32767).astype(np.int16)
+    with wave.open(path, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes(st.tobytes())
 def cap_layer(ch, age, cy=900):
     text = ' '.join(w[2] for w in ch); f = ImageFont.truetype(FM, 44); lines = wrap(text, f, 620)
     lay = Image.new('RGBA', (W, 70 * len(lines) + 30), (0, 0, 0, 0)); sh = Image.new('RGBA', lay.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay); ds = ImageDraw.Draw(sh); y = 14
@@ -116,10 +135,13 @@ def build(key, take):
     base = f'build/lm_{key}.mp4'; total = off + 0.6
     r = subprocess.run(['ffmpeg','-v','error','-y','-i',take,'-filter_complex',';'.join(fc),'-map','[v]','-map','[a]','-t',f'{total:.2f}','-c:v','libx264','-crf','12','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k',base],capture_output=True,text=True)
     if r.returncode: print(r.stderr[-800:]); raise SystemExit
+    cuts = []; acc = 0.0
+    for (a, b) in segs[:-1]: acc += b - a; cuts.append(acc)
+    sfxp = f'build/lm_{key}_sfx.wav'; sfx_track(total, cuts[:: max(1, len(cuts) // 9)], sfxp)
     audio_src = base
     if music:   # music bed under the voice (~ -24 LUFS) with the same sidechain-free simple mix
         mix = f'build/lm_{key}_mix.mp4'
-        r = subprocess.run(['ffmpeg','-v','error','-y','-i',base,'-stream_loop','-1','-i',music[0],'-filter_complex','[1:a]volume=0.12,aresample=48000,aformat=channel_layouts=stereo[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]','-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','256k','-t',f'{total:.2f}',mix],capture_output=True,text=True)
+        r = subprocess.run(['ffmpeg','-v','error','-y','-i',base,'-stream_loop','-1','-i',music[0],'-i',sfxp,'-filter_complex',f'[1:a]volume=0.11,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.8,afade=t=out:st={max(total-1.6,0):.2f}:d=1.6[m];[2:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.55[x];[0:a][m][x]amix=inputs=3:duration=first:normalize=0[a]','-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','256k','-t',f'{total:.2f}',mix],capture_output=True,text=True)
         if r.returncode: print(r.stderr[-500:]); raise SystemExit
         audio_src = mix
     tl, ty = title_layer(cfg['title']); cs = phrases(ow); out = f"out/{cfg['out']}.mp4"
@@ -129,7 +151,7 @@ def build(key, take):
     while True:
         b = rd.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
-        t = n / FPS; fr = Image.fromarray(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()).convert('RGBA'); fr.alpha_composite(tl, (0, ty))
+        t = n / FPS; fr = Image.fromarray(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()).convert('RGBA'); tla = tl if t >= 0.3 else tl.copy(); (tla.putalpha(tla.split()[3].point(lambda v, a=min(1, t / 0.3): int(v * a))) if t < 0.3 else None); fr.alpha_composite(tla, (0, ty - (int(8 * (1 - min(1, t / 0.3))) if t < 0.3 else 0)))
         for j, ch in enumerate(cs):
             s0 = ch[0][0]; en = ch[-1][1] + 0.25
             if j + 1 < len(cs): en = min(en, cs[j+1][0][0])

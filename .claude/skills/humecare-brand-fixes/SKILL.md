@@ -28,3 +28,7 @@ Only "when are you done" was needed (Tristen: "we only need to fix one video"). 
 - The spoken audio still says "HumeCare" (not changeable): say so when the brand name is on-screen only.
 - Whisper hears "HumeCare" as "human care" in some takes: fix from the brief.
 - Muse can be asked to confirm the exact filename; none was specified (`humecare-whendone-plus-review.mp4` was used).
+
+## December batch (Dec 2, Muse packet rld42q): 3 new angles, `scripts/hcworks.py <v1|v2|v3> take.mp4 outname`
+Takes in Drive "HumeCare" folder: `humecare-dec-v1-mom-glp1-take.mp4` (primary; `-alt` only if audio problem), `v2-paying-too-much`, `v3-food-noise`. Deliverables humecare-dec-v1-mom.mp4, humecare-dec-v2-paying.mp4, humecare-dec-v3-food-noise.mp4. Clean Minimal captions (sentence case, white, soft shadow, phrase pops in, no highlight), no title/music/product, loudnorm. Brand TEXT must read "HumeCare+" every time (native in the captions, spoken stays HumeCare). Whisper hears the name as Hume Care / Human care / Cume care: merged in `clean_words`. "500" -> "$500", "24 seven" -> "24/7" (flag the price). Packet had no script text: caption his actual words.
+Flags raised: V2 says "$500 a month forever" and compares to "Med Spa runaround"; V3 says "This gives you a scanner..." / "I can see exactly what I'm losing" (brief: third person only, never "my scanner"); brief cap 3 videos/month (Elie Dibs, Nov 27) vs Nov batch count.
