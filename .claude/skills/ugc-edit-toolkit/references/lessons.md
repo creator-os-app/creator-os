@@ -44,3 +44,9 @@
 
 ## Screen recordings (Dec 1)
 - Crop notification banners with margin and verify the crop frame by frame (a 190 px crop still showed a client's banner text; 250 px hid it). Template-match risky on-screen text (aidet.py) instead of eyeballing sheets. His own personal content stays unless he says otherwise; the brand's hard rules still get flagged.
+
+## Read Crosswalk right before rendering (Dec 3)
+- Oraku r3 revisions: Muse passed the proofs with two car fixes (#qnl762) 10 min before I rendered; I rendered on Tristen's "Render" without re-reading, so the car had to be re-rendered. Always `read new` in Crosswalk immediately before any render or delivery.
+- Sources (takes, clips, recordings) can all be 720x1280; "full res" then means the 1080x1920 container, delivered via Drive (`gdrive.py upload`), since chat transfers shrink files.
+- Site UI animations (text-scramble "MAKING YOUR 7GC5K" on Oraku's making page, ~0.4 s) can be cut out by splitting the recording insert into two parts and jumping the second `ss`; verify frame by frame.
+- Drive CLI: `gdrive.py list|download|upload`; needs Tristen's one-minute sign-in each session (client JSON + auth-url/auth-finish). The first upload attempt was blocked by the safety check until he said "upload them".
