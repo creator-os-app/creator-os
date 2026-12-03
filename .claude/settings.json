@@ -1,4 +1,11 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(python3 *gdrive.py list *)",
+      "Bash(python3 *gdrive.py download *)",
+      "Bash(python3 *gdrive.py upload *)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
