@@ -22,6 +22,8 @@ def load(k):
         if t.startswith('.com') and out: out[-1][1] = b; out[-1][2] += t; i += 1; continue
         if n in ('oracu', 'oracoo', 'orakoo', 'oraco', 'orako', 'oracku', 'oruku', 'orucu'): t = 'Oraku' + tail
         if n == 'it' and n1 == 'exceeded': out.append([a, a + 0.2, 'Picked']); out.append([raw[i+1][0], raw[i+1][1], 'Seedance']); i += 2; continue   # ASR: "Picked Seedance 2.5"
+        if n == 'a' and n1 == 'whole' and k == 'car': out.append([a, raw[i+1][1], 'all']); i += 2; continue   # Muse #qnl762: script says "takes all night"
+        if n == 'cost' and k == 'car': t = 'costs' + tail
         if n == 'take' and k == 'mc': t = 'type'
         if n == 'close' and k == 'mc': t = 'closed'
         if n == 'unprompt': m = a + (b - a) * 0.4; out.append([a, m, 'One']); out.append([m, b, 'prompt' + tail]); i += 1; continue
@@ -57,7 +59,8 @@ V = {
     ('picked seedance', -0.05, 'scene', 0.2, 'clip', 5.2, 1.0, None)]),
  'car': dict(out='oraku-r3-car-revision', rec='ok/b/REC_car.mp4', clip='ok/b/CLIP_car.mp4', ins=[
     ('this car', -0.05, 'street', 0.15, 'clip', 0.0, 1.0, None),
-    ('one prompt', -0.1, 'pavement', 0.25, 'rec', 7.9, 1.0, None),
+    ('one prompt', -0.1, 'pavement', 0.25, 'rec', 7.9, 1.0, 1.1),   # card + Generate, then jump past the site's text-scramble frames (scramble frames)
+    ('one prompt', 1.0, 'pavement', 0.25, 'rec', 10.3, 1.0, None),
     ('full donut', -0.05, 'commercial', 0.15, 'clip', 3.0, 1.0, None)]),
 }
 def render(key, mode='render'):
