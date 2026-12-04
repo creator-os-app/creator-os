@@ -47,7 +47,7 @@ SPEC = {
         ('25', 9.2, 13.0, None), ('25', 16.4, 24.0, None), ('25', 31.8, 36.0, None), ('25', 49.0, 55.9, None),
         ('31', 5.4, 11.3, None)],
  'v2': [('32', 49.9, 52.6, ('21', 58.0)),
-        ('21', 1.9, 9.3, None), ('22', 2.5, 12.3, ('21', 64.0)), ('27', 2.2, 8.0, None),
+        ('21', 1.9, 9.3, None), ('22', 2.5, 12.3, None), ('27', 2.2, 8.0, None),
         ('31', 16.0, 20.9, None)],
  'v3': [('32', 67.1, 70.3, ('23', 62.0)),
         ('23', 1.5, 5.4, None), ('23', 39.5, 41.9, None), ('23', 123.3, 128.9, None), ('23', 130.1, 133.0, None),
@@ -60,6 +60,7 @@ SPEC = {
         ('29', 9.3, 15.0, None), ('29', 127.0, 136.0, None),
         ('31', 49.1, 57.0, None)],
 }
+PATCH = {'v4': [('glides', ('19', 101.8))]}   # V4: device glide on the hairy leg under 'but this glides in minutes'
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 def pieces(key):
     out = []                       # each: dict(take, s, e, vtake, vs, words(local abs times))
@@ -80,6 +81,8 @@ def pieces(key):
             e = min(d, g[-1][1] + tail, next_start - 0.02 if next_start - 0.02 > g[-1][1] + 0.05 else g[-1][1] + 0.05)
             p = dict(take=k, s=s, e=e, words=g)
             if ov: p['vtake'] = ov[0]; p['vs'] = vcur; vcur += e - s
+            for wd, (pt, ps_) in PATCH.get(key, []):                      # revision round (Muse w83ku9): picture-only swap on one piece
+                if any(w[2].lower().strip('.,') == wd for w in g): p['vtake'] = pt; p['vs'] = ps_
             out.append(p)
     return out
 def render(key, mode):
@@ -108,7 +111,7 @@ def render(key, mode):
     if mode == 'proof':
         # caption-less base is enough for the contact sheet; captions are verified from the text list + a few rendered frames
         pass
-    NAMES = {'v1': 'neckline', 'v2': 'chest', 'v3': 'back', 'v4': 'legs', 'v5': 'stomach'}
+    NAMES = {'v1': 'neckline', 'v2': 'chest-v2', 'v3': 'back', 'v4': 'legs-v2', 'v5': 'stomach'}
     out = f'out/groom-here-1203-{key}-{NAMES[key]}.mp4'
     rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', base, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     wr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', base, '-map', '0:v', '-map', '1:a',
