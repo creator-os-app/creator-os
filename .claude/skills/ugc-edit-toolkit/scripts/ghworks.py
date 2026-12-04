@@ -46,7 +46,7 @@ SPEC = {
  'v1': [('03', 0.0, 3.1, ('24', 19.0)),
         ('25', 9.2, 13.0, None), ('25', 16.4, 24.0, None), ('25', 31.8, 36.0, None), ('25', 49.0, 55.9, None),
         ('31', 5.4, 11.3, None)],
- 'v2': [('32', 49.9, 52.6, ('21', 58.0)),
+ 'v2': [('32', 60.1, 63.0, ('21', 46.0)),
         ('21', 1.9, 9.3, None), ('22', 2.5, 12.3, None), ('27', 2.2, 8.0, None),
         ('31', 16.0, 20.9, None)],
  'v3': [('32', 67.1, 70.3, ('23', 62.0)),
@@ -61,7 +61,7 @@ SPEC = {
         ('31', 49.1, 57.0, None)],
 }
 ZOOM = {'v4': {0: 1.45, 1: 1.45, 2: 1.3, 3: 1.45, 4: 1.45, 5: 1.45, 6: 1.45}}   # V4 (Tristen, Dec 4): punch in, anchored bottom-centre, so the frame starts at the waistband (legs + underwear)
-SWAP = {'v2': (17.3, 20.5, '22', 14.9)}   # V2 v3 (Muse aoqtub): picture-only swap of final 17.3-20.5 s with take 22's silent glide
+SWAP = {'v2': (17.3, 20.5, '20', 19.0)}   # V2 v3 (Muse aoqtub): picture-only swap of final 17.3-20.5 s with take 22's silent glide
 PATCH = {'v4': [('glides', ('19', 101.8))]}   # V4: device glide on the hairy leg under 'but this glides in minutes'
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 def pieces(key):
@@ -121,7 +121,7 @@ def render(key, mode):
     if mode == 'proof':
         # caption-less base is enough for the contact sheet; captions are verified from the text list + a few rendered frames
         pass
-    NAMES = {'v1': 'neckline', 'v2': 'chest-v3', 'v3': 'back', 'v4': 'legs-v6', 'v5': 'stomach'}
+    NAMES = {'v1': 'neckline', 'v2': 'chest-v5', 'v3': 'back', 'v4': 'legs-v6', 'v5': 'stomach'}
     out = f'out/groom-here-1203-{key}-{NAMES[key]}.mp4'
     rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', base, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     wr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', base, '-map', '0:v', '-map', '1:a',
