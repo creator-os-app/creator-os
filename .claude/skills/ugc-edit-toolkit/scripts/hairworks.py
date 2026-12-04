@@ -11,9 +11,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 BPM = 112.0; BEAT = 60 / BPM; FPS = 30
 REELS = {
  'kid': dict(out='hair-kid-cut-1204-v1.mp4', hook='FRESH CUT.', hook2='BIG SMILE.', segs=[
-   ('kid2', 7.6, 3, 1.0), ('kid2', 15.0, 2, 1.0), ('kid3', 3.0, 3, 1.0), ('kid3', 8.2, 2, 1.0),
-   ('kid3', 17.0, 3, 1.0), ('kid3', 31.2, 3, 1.0), ('kid1', 24.0, 3, 1.0), ('kid1', 34.0, 3, 1.0),
-   ('kid1', 8.2, 3, 1.0), ('kid4', 0.4, 3, 1.0), ('kid4', 3.2, 3, 1.12), ('kid4', 6.4, 4, 1.0), ('kid4', 8.9, 5, 1.1)]),
+   # (src, start, beats-or-None, zoom, dur_s, voice)  voice=True keeps his own audio up and ducks the bed
+   ('kid2', 22.25, None, 1.0, 2.7, True), ('kid3', 3.0, 3, 1.0, None, False), ('kid3', 8.2, 2, 1.0, None, False),
+   ('kid3', 17.0, 3, 1.0, None, False), ('kid3', 31.2, 3, 1.0, None, False), ('kid1', 24.0, 3, 1.0, None, False),
+   ('kid1', 34.0, 3, 1.0, None, False), ('kid4', 0.0, None, 1.0, 1.7, True), ('kid4', 5.55, None, 1.1, 3.3, True),
+   ('kid4', 9.0, None, 1.08, 3.73, True)]),
  'friend': dict(out='hair-friend-blond-1204-v1.mp4', hook='WENT PLATINUM.', hook2=None, segs=[
    ('fr6', 21.0, 3, 1.0), ('fr5', 5.0, 3, 1.0), ('fr2', 5.2, 3, 1.0), ('fr2', 44.0, 2, 1.0), ('fr2', 54.6, 2, 1.0),
    ('fr2', 72.0, 3, 1.0), ('fr5', 70.0, 3, 1.0), ('fr5', 135.0, 3, 1.0), ('fr5', 215.0, 4, 1.0),
@@ -72,10 +74,16 @@ def cap_png(path, lines):
 def build(reel, W):
     R = REELS[reel]; segs = R['segs']; os.makedirs(f'{W}/out', exist_ok=True); os.makedirs(f'{W}/tmp', exist_ok=True)
     t = 0.0; cuts = []
-    for src, ss, nb, z in segs:
-        a = round(t * FPS); t += nb * BEAT; b = round(t * FPS); cuts.append((src, ss, (b - a) / FPS, z));
-    total = sum(c[2] for c in cuts) + 0.9  # tail: last clip runs on 0.9 s, fade out
-    cuts[-1] = (cuts[-1][0], cuts[-1][1], cuts[-1][2] + 0.9, cuts[-1][3])
+    voice = []; tail = 0.0 if reel == 'kid' else 0.9
+    for sg in segs:
+        src, ss, nb, z = sg[:4]; dur = sg[4] if len(sg) > 4 else None; v = sg[5] if len(sg) > 5 else False
+        a = round(t * FPS)
+        t += dur if dur else nb * BEAT
+        b = round(t * FPS); cuts.append((src, ss, (b - a) / FPS, z))
+        if v: voice.append((a / FPS, b / FPS))
+    total = sum(c[2] for c in cuts) + tail
+    if tail: cuts[-1] = (cuts[-1][0], cuts[-1][1], cuts[-1][2] + tail, cuts[-1][3])
+    vmap = [any(abs(c0 - sum(x[2] for x in cuts[:k])) < 0.05 for c0, _ in voice) for k in range(len(cuts))]
     ins = []; fc = []
     for i, (src, ss, d, z) in enumerate(cuts):
         ins += ['-ss', f'{ss:.3f}', '-t', f'{d:.3f}', '-i', f'{W}/norm/{src}.mp4']
@@ -89,9 +97,17 @@ def build(reel, W):
     ins += ['-loop', '1', '-t', f'{total:.3f}', '-i', f'{W}/tmp/{reel}_cap.png']
     fc.append(f'[{n}:v]format=rgba,fade=t=in:st=0.25:d=0.35:alpha=1,fade=t=out:st=2.6:d=0.4:alpha=1[cap]')
     fc.append('[base][cap]overlay=0:0:enable=\'between(t,0,3.1)\',format=yuv420p[vout]')
-    bp = f'{W}/out/bed_{reel}.wav'; bed(bp, total)
+    bp = f'{W}/out/bed_{reel}.wav'; bed(bp, total + 1)
     ins += ['-i', bp]
-    fc.append(f'[{n+1}:a]loudnorm=I=-14:TP=-1.5:LRA=7,afade=t=out:st={total-1.4:.3f}:d=1.4[a]')
+    if reel == 'kid':  # his own audio: full on voice segments, low under music elsewhere; bed ducks under voice
+        for i in range(n):
+            fc.append(f'[{i}:a]highpass=f=80,volume={1.0 if vmap[i] else 0.0},aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]')
+        fc.append(''.join(f'[a{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1[raw]')
+        duck = '*'.join(f'(1-0.75*between(t,{a-0.1:.2f},{b+0.1:.2f}))' for a, b in voice)
+        fc.append(f"[{n+1}:a]volume='{duck}':eval=frame[bedd]")
+        fc.append(f'[raw][bedd]amix=inputs=2:duration=longest:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,afade=t=out:st={total-0.5:.3f}:d=0.5[a]')
+    else:
+        fc.append(f'[{n+1}:a]loudnorm=I=-14:TP=-1.5:LRA=7,afade=t=out:st={total-1.4:.3f}:d=1.4[a]')
     out = f'{W}/out/{R["out"]}'
     cmd = ['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '[a]',
            '-c:v', 'libx264', '-crf', '17', '-preset medium', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709',
