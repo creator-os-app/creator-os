@@ -55,11 +55,13 @@ SPEC = {
  'v4': [('16', 0.0, 2.3, ('19', 40.0)),
         ('19', 4.3, 10.1, None),
         ('28', 1.4, 4.0, ('19', 280.0)), ('28', 5.5, 7.0, ('19', 296.0)),
-        ('36', 2.9, 10.2, ('35', 2.8))],
+        ('36', 7.5, 10.2, ('19', 291.0))],
  'v5': [('12', 0.0, 3.9, ('30', 0.5)),
         ('29', 9.3, 15.0, None), ('29', 127.0, 136.0, None),
         ('31', 49.1, 57.0, None)],
 }
+ZOOM = {'v4': {0: 1.3, 1: 1.3, 2: 1.18, 3: 1.3, 4: 1.3, 5: 1.3, 6: 1.3}}   # V4 (Tristen, Dec 4): punch in, anchored bottom-centre, so the frame starts at the waistband (legs + underwear)
+SWAP = {'v2': (17.3, 20.5, '22', 14.9)}   # V2 v3 (Muse aoqtub): picture-only swap of final 17.3-20.5 s with take 22's silent glide
 PATCH = {'v4': [('glides', ('19', 101.8))]}   # V4: device glide on the hairy leg under 'but this glides in minutes'
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 def pieces(key):
@@ -94,7 +96,8 @@ def render(key, mode):
         if 'vtake' in p: cmd += ['-ss', f"{p['vs']:.3f}", '-t', f'{ln:.3f}', '-i', IN.format(p['vtake'])]; vi = 1
         else: vi = 0
         fl = 0.15 if i == len(ps) - 1 else 0.012
-        cmd += ['-filter_complex', f"[{vi}:v]scale={W}:{H}:in_range=pc:out_range=tv,fps={FPS},setsar=1,format=yuv420p[v];[0:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.012,afade=t=out:st={max(ln - fl, 0):.3f}:d={fl}[a]",
+        z = ZOOM.get(key, {}).get(i, 1.0); zc = '' if z == 1.0 else f",crop={int(W / z) // 2 * 2}:{int(H / z) // 2 * 2}:{(W - int(W / z) // 2 * 2) // 2}:{H - int(H / z) // 2 * 2},scale={W}:{H}:flags=lanczos"
+        cmd += ['-filter_complex', f"[{vi}:v]scale={W}:{H}:in_range=pc:out_range=tv{zc},fps={FPS},setsar=1,format=yuv420p[v];[0:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.012,afade=t=out:st={max(ln - fl, 0):.3f}:d={fl}[a]",
                 '-map', '[v]', '-map', '[a]', '-t', f'{ln:.3f}', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', f]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode: print(r.stderr[-600:]); raise SystemExit
@@ -104,6 +107,13 @@ def render(key, mode):
     open(f'build/gh_{key}_list.txt', 'w').write(''.join(f"file '{os.path.abspath(f)}'\n" for f in files))
     base = f'build/gh_{key}_base.mp4'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'build/gh_{key}_list.txt', '-c', 'copy', base], check=True)
+    if key in SWAP:
+        a, b, st, ss = SWAP[key]; sw = f'build/gh_{key}_swap.mp4'
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-ss', f'{ss}', '-t', f'{b - a + 0.2:.3f}', '-i', IN.format(st), '-filter_complex',
+            f"[1:v]scale={W}:{H}:in_range=pc:out_range=tv,fps={FPS},setsar=1,format=yuv420p,setpts=PTS-STARTPTS+{a}/TB[i];[0:v][i]overlay=enable='between(t,{a},{b})':eof_action=pass[v]",
+            '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', sw], capture_output=True, text=True)
+        if r.returncode: print(r.stderr[-600:]); raise SystemExit
+        base = sw
     total = dur(base); cs = P.chunks(allwords); json.dump(allwords, open(f'build/gh_{key}_words.json', 'w'))
     with open(f'build/gh_{key}_captions.txt', 'w') as fh:
         for ch in cs: fh.write(f"{ch[0][0]:5.2f}-{ch[-1][1]:5.2f}  " + ' '.join(w[2] for w in ch) + '\n')
@@ -111,7 +121,7 @@ def render(key, mode):
     if mode == 'proof':
         # caption-less base is enough for the contact sheet; captions are verified from the text list + a few rendered frames
         pass
-    NAMES = {'v1': 'neckline', 'v2': 'chest-v2', 'v3': 'back', 'v4': 'legs-v2', 'v5': 'stomach'}
+    NAMES = {'v1': 'neckline', 'v2': 'chest-v3', 'v3': 'back', 'v4': 'legs-v4', 'v5': 'stomach'}
     out = f'out/groom-here-1203-{key}-{NAMES[key]}.mp4'
     rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', base, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     wr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', base, '-map', '0:v', '-map', '1:a',
