@@ -109,3 +109,16 @@ def phrases(words, fix=None, maxw=6):
         nxt = merged[i + 1][1] - 0.03 if i + 1 < len(merged) else a + 0.6
         merged[i] = (t.replace(' -', '-'), a, max(b, min(a + 0.6, nxt)))
     return merged
+
+
+def loudnorm_2pass(path, target=-14.0, tp=-1.5, lra=11.0):
+    """Measure, then apply loudnorm linearly so the file lands on target (single-pass lands ~0.9 LU low). Video stream copied."""
+    import json, re
+    o = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-vn', '-af', f'loudnorm=I={target}:TP={tp}:LRA={lra}:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    m = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', o, re.S).group(0))
+    f = (f"loudnorm=I={target}:TP={tp}:LRA={lra}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+         f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    tmp = path + '.ln.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map', '0:v', '-map', '0:a', '-c:v', 'copy', '-af', f, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k',
+                    '-movflags', '+faststart', tmp], check=True)
+    os.replace(tmp, path)

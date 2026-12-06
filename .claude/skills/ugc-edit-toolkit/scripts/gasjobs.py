@@ -28,14 +28,16 @@ def v4():
     w = [[a, b, t] for a, b, t in w]
     for x in w:  # whisper put "one" inside a 2.9 s silence; the voice (and his finger) come back at ~27.6
         if x[2].strip() == 'one': x[0], x[1] = 27.6, 27.85
-    segs = [(3.5, 8.1), (8.93, 15.15), (15.88, 24.95), (27.5, 30.0), (30.55, 33.05), (33.62, 35.25), (35.45, 37.575)]
+    segs = [(3.5, 8.1), (8.93, 15.15), (15.88, 24.95), (27.5, 30.0), (30.55, 33.05), (33.62, 35.25), (35.45, 36.95)]
     keep = [x for x in w if any(a - 0.05 <= x[0] <= b for a, b in segs)]
     caps = G.phrases(keep, FIX, 6)
     ov = [(S('braceoff'), 2.5, 17.3, 20.6, 1, 0.5),
           (S('pendant'), 9.0, 21.05, 21.75, 1, 0.5), (S('braceletb'), 7.5, 21.75, 22.35, 1, 0.5),
-          (S('chain'), 3.5, 22.35, 22.95, 1, 0.5), (S('ring'), 5.0, 22.95, 23.55, 1, 0.5),
+          (S('chain'), 3.5, 22.35, 22.95, 1, 0.5), (S('ring'), 5.0, 22.95, 23.7, 1, 0.5),
           (S('flat2'), 6.0, 23.7, 24.95, 1, 0.5), (S('loadin'), 3.0, 27.5, 35.25, 1, 0.5)]
-    return G.build(f'{W}/out/gasper-video4-boyfriend-v1.mp4', S('v4'), segs, ov, caps, [(PILL, 27.5, 37.575)], W), caps
+    out = f'{W}/out/gasper-video4-boyfriend-v2.mp4'
+    tot = G.build(out, S('v4'), segs, ov, caps, [(PILL, 27.5, 36.95)], W); G.loudnorm_2pass(out)
+    return tot, caps
 
 def faceless():
     sys.path.insert(0, os.path.dirname(__file__)); import hairworks

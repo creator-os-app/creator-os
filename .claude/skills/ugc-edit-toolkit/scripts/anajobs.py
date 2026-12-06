@@ -7,7 +7,7 @@ import sys, json, subprocess, re, os
 sys.path.insert(0, os.path.dirname(__file__))
 import gasworks as G
 
-W = sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else 'both'; S = lambda n: f'{W}/src/{n}.mp4'
+VER = os.environ.get('VER', 'v2'); W = sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else 'both'; S = lambda n: f'{W}/src/{n}.mp4'
 FIX = {'anovite': 'Anavite', 'antivite': 'Anavite', 'anavite': 'Anavite'}
 BV = 1000.0
 
@@ -43,22 +43,20 @@ def build_set(name, hook, hook_win, body, body_win, overlays, tail_end):
     inside = lambda x: any(a - 0.05 <= x[0] <= b for _, a, b, v in [(0, s[1] + s[3], s[2] + s[3], 0) for s in segs])
     first, last = segs[0][1] + segs[0][3], segs[-1][2] + segs[-1][3]
     pill = [('Paid partnership with Gaspari Nutrition', first, last, 330, 36)]
-    clean = f'{W}/out/gaspari-anavite-set{name}-clean-v1.mp4'
-    tot = G.build(clean, None, segs, overlays, None, pill, W, tail_fade=0.45)
+    clean = f'{W}/out/gaspari-anavite-set{name}-clean-{VER}.mp4'
+    tot = G.build(clean, None, segs, overlays, None, pill, W, tail_fade=0.45); G.loudnorm_2pass(clean)
     # captions come from a transcript of the FINISHED audio (word times already on the final clock, repeats visible)
     tx = f'{W}/tx/final_{name}.json'
     subprocess.run(['python3', '-I', os.path.join(os.path.dirname(__file__), 'tr.py'), clean, tx], check=True, env={**os.environ, 'HF_HUB_DISABLE_XET': '1'})
     fw = json.load(open(tx)); caps = G.phrases(fw, FIX, 6)
-    if name == 'A':  # Muse's word-by-word transcript has the first hook words ASR drops
-        caps = [("Packing your supplements shouldn't be a whole task.", 0.0, 1.55)] + [c for c in caps if c[1] >= 1.6]
     res = [(os.path.basename(clean), tot)]
     if MODE != 'clean':
-        fn = f'gaspari-anavite-set{name}-v1.mp4'
-        tot = G.build(f'{W}/out/{fn}', None, segs, overlays, caps, pill, W, tail_fade=0.45, cap_final=True); res.append((fn, tot))
+        fn = f'gaspari-anavite-set{name}-{VER}.mp4'
+        tot = G.build(f'{W}/out/{fn}', None, segs, overlays, caps, pill, W, tail_fade=0.45, cap_final=True); G.loudnorm_2pass(f'{W}/out/{fn}'); res.append((fn, tot))
     return res, caps, segs
 
 SETS = {
- 'A': dict(hook='hook3', hook_win=(0.0, 4.2), body='bodyA', body_win=[(4.25, 15.25), (29.2, 35.4), (56.1, 66.0), (80.55, 90.4)],
+ 'A': dict(hook='hook3', hook_win=(0.0, 4.2), body='bodyA', body_win=[(4.25, 15.25), (29.2, 34.6), (56.57, 66.0), (80.55, 85.75), (86.22, 90.4)],
            ov=[(S('pour'), 3.0, BV + 7.3, BV + 15.2, 1, 0.5), (S('bag2'), 0.9, BV + 80.4, BV + 83.0, 1, 0.5)]),
  'B': dict(hook='hook2', hook_win=(1.8, 5.6), body='bodyB', body_win=[(5.2, 11.0), (20.95, 33.5), (47.0, 50.8), (55.4, 59.5), (59.6, 64.4)],
            ov=[(S('cabpoint'), 2.8, BV + 6.4, BV + 8.3, 3.4, 0.5), (S('pour'), 3.0, BV + 47.1, BV + 50.8, 1, 0.5), (S('bag2'), 0.9, BV + 55.9, BV + 58.6, 1, 0.5)]),
