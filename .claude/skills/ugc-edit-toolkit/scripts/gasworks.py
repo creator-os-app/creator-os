@@ -37,13 +37,15 @@ def cap_png(path, text, y_center=1344, size=66, font=FONT, maxw=900, pill=False)
     box = img.getchannel('A').getbbox() or (0, 0, 1080, 2); y0b = max(0, box[1] - 4) & ~1; y1b = min(1920, box[3] + 4)
     y1b = y0b + ((y1b - y0b + 1) & ~1); img.crop((0, y0b, 1080, y1b)).save(path); return y0b
 
-def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0.35, clip_end_pad=0.0):
+def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0.35, clip_end_pad=0.0, cap_final=False):
     os.makedirs(f'{work}/tmp', exist_ok=True)
     fps = 30
     # final timeline (frame-quantised)
-    maps = []; t = 0.0
-    for a, b in talk_segs:
-        d = round((b - a) * fps) / fps; maps.append((a, b, t, d)); t += d
+    maps = []; t = 0.0; srcs = []
+    for sg in talk_segs:  # (a, b) from talk_src, or (path, a, b, voff): times elsewhere (captions/overlays) are VIRTUAL = voff + source time
+        if len(sg) == 2: path, a, b, voff = talk_src, sg[0], sg[1], 0.0
+        else: path, a, b, voff = sg
+        d = round((b - a) * fps) / fps; maps.append((a + voff, b + voff, t, d)); srcs.append((path, a)); t += d
     total = t
     def fin(ts):  # source time -> final time (clamped into the nearest kept segment)
         best = None
@@ -53,7 +55,7 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
         return total if best is None and ts > maps[-1][1] else (best or 0)
     ins, fc = [], []
     for i, (a, b, f0, d) in enumerate(maps):
-        ins += ['-ss', f'{a:.3f}', '-t', f'{d:.3f}', '-i', talk_src]
+        ins += ['-ss', f'{srcs[i][1]:.3f}', '-t', f'{d:.3f}', '-i', srcs[i][0]]
         fc.append(f'[{i}:v]scale=in_range=pc:out_range=tv,scale=1080:1920:flags=lanczos,setsar=1,fps=30,setpts=PTS-STARTPTS[t{i}]')
         fc.append(f'[{i}:a]highpass=f=80,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[ta{i}]')
     n = len(maps)
@@ -69,9 +71,10 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
         cur = f'ov{j}'; k += 1
     def add_png(items, size, font, y, pill, tag):
         nonlocal cur, k
-        for j, (txt, t0, t1) in enumerate(items):
-            p = f'{work}/tmp/{tag}{j}.png'; yo = cap_png(p, txt, y, size, font, 940 if not pill else 860, pill)
-            f0, f1 = fin(t0), fin(t1)
+        for j, it in enumerate(items):
+            txt, t0, t1 = it[:3]; yy = it[3] if len(it) > 3 else y; sz = it[4] if len(it) > 4 else size
+            p = f'{work}/tmp/{tag}{j}.png'; yo = cap_png(p, txt, yy, sz, font, 940 if not pill else 860, pill)
+            f0, f1 = (t0, t1) if (cap_final and tag == 'cap') else (fin(t0), fin(t1))
             ins.extend(['-framerate', '30', '-loop', '1', '-t', f'{f1 + 0.1:.3f}', '-i', p])
             fc.append(f'[{k}:v]format=rgba[c{tag}{j}]')
             fc.append(f'[{cur}][c{tag}{j}]overlay=0:{yo}:enable=\'between(t,{f0:.3f},{f1:.3f})\'[cv{tag}{j}]')
@@ -89,6 +92,8 @@ def phrases(words, fix=None, maxw=6):
     """words [[s,e,w]] -> [(text, s, e)] split on punctuation or maxw words; sentence case kept from the transcript."""
     fix = fix or {}; out = []; cur = []
     for s, e, w in words:
+        if cur and s - cur[-1][1] > 0.6:  # pause / cut: never run a caption across a gap
+            out.append((' '.join(x[2] for x in cur), cur[0][0], cur[-1][1])); cur = []
         w = w.strip(); core = w.strip(' ,.?!')
         if core.lower() in fix: w = w.replace(core, fix[core.lower()])
         cur.append((s, e, w))
@@ -100,4 +105,7 @@ def phrases(words, fix=None, maxw=6):
         if merged and len(t.split()) == 1 and a - merged[-1][2] < 0.35 and len(merged[-1][0].split()) <= 7 and merged[-1][0][-1] not in '.?!':
             merged[-1] = (merged[-1][0] + ' ' + t, merged[-1][1], b)
         else: merged.append((t, a, b))
+    for i, (t, a, b) in enumerate(merged):  # every card readable: >= 0.6 s unless the next card starts sooner
+        nxt = merged[i + 1][1] - 0.03 if i + 1 < len(merged) else a + 0.6
+        merged[i] = (t.replace(' -', '-'), a, max(b, min(a + 0.6, nxt)))
     return merged
