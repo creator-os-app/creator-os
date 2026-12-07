@@ -66,7 +66,7 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
         f0, f1 = fin(t0), fin(t1); d = max(0.1, f1 - f0)
         ins += ['-ss', f'{cs:.3f}', '-t', f'{d + 0.1:.3f}', '-i', src]
         z = f'crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})/2:(ih-ih/{zoom})*{cy},' if zoom != 1 else ''
-        fc.append(f'[{k}:v]scale=in_range=pc:out_range=tv,{z}scale=1080:1920:flags=lanczos,setsar=1,fps=30,setpts=PTS-STARTPTS+{f0:.3f}/TB[o{j}]')
+        fc.append(f'[{k}:v]scale=in_range=pc:out_range=tv,{z}scale=1080:1920:flags=lanczos,unsharp=5:5:1.0:5:5:0.0,setsar=1,fps=30,setpts=PTS-STARTPTS+{f0:.3f}/TB[o{j}]')
         fc.append(f'[{cur}][o{j}]overlay=eof_action=pass:enable=\'between(t,{f0:.3f},{f1 - 0.001:.3f})\'[ov{j}]')
         cur = f'ov{j}'; k += 1
     def add_png(items, size, font, y, pill, tag):

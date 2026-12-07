@@ -21,7 +21,7 @@ def v5():
           (S('chain'), 3.5, 12.45, 13.25, 1, 0.5), (S('ring'), 5.0, 13.25, 14.0, 1, 0.5),
           (S('flat1'), 1.0, 14.0, 16.55, 1, 0.5), (S('flat2'), 6.0, 16.55, 18.5, 1, 0.5),
           (S('loadin'), 1.0, 18.5, 19.9, 1, 0.5), (S('loadin'), 21.0, 19.9, 20.9, 1, 0.5), (S('tree'), 2.8, 20.9, 22.3, 1, 0.5)]
-    return G.build(f'{W}/out/gasper-video5-girlfriend-v1.mp4', S('v5'), [(0.0, 23.14)], ov, caps, [(PILL, 16.6, 23.14)], W), caps
+    return G.build(f'{W}/out/gasper-video5-girlfriend-v2.mp4', S('v5'), [(0.0, 23.14)], ov, caps, [(PILL, 16.6, 23.14)], W), caps
 
 def v4():
     w = json.load(open(f'{W}/tx/v4.json'))
@@ -35,7 +35,7 @@ def v4():
           (S('pendant'), 9.0, 21.05, 21.75, 1, 0.5), (S('braceletb'), 7.5, 21.75, 22.35, 1, 0.5),
           (S('chain'), 3.5, 22.35, 22.95, 1, 0.5), (S('ring'), 5.0, 22.95, 23.7, 1, 0.5),
           (S('flat2'), 6.0, 23.7, 24.95, 1, 0.5), (S('loadin'), 3.0, 27.5, 35.25, 1, 0.5)]
-    out = f'{W}/out/gasper-video4-boyfriend-v2.mp4'
+    out = f'{W}/out/gasper-video4-boyfriend-v3.mp4'
     tot = G.build(out, S('v4'), segs, ov, caps, [(PILL, 27.5, 36.95)], W); G.loudnorm_2pass(out)
     return tot, caps
 
@@ -103,14 +103,14 @@ def faceless2():
     ins, fc = [], []
     for i, (k, ss, d) in enumerate(clips):
         ins += ['-ss', f'{ss}', '-t', f'{d}', '-i', S(k)]
-        fc.append(f'[{i}:v]scale=in_range=pc:out_range=tv,scale=1080:1920:flags=lanczos,setsar=1,fps=30,setpts=PTS-STARTPTS[v{i}]')
+        fc.append(f'[{i}:v]scale=in_range=pc:out_range=tv,scale=1080:1920:flags=lanczos,unsharp=5:5:1.0:5:5:0.0,setsar=1,fps=30,setpts=PTS-STARTPTS[v{i}]')
     n = len(clips)
     fc.append(''.join(f'[v{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0[b]')
     ins += ['-framerate', '30', '-loop', '1', '-t', f'{total}', '-i', f'{W}/tmp/top2.png', '-framerate', '30', '-loop', '1', '-t', f'{total}', '-i', f'{W}/tmp/price2.png', '-i', f'{W}/tmp/xmas_bed.wav']
     fc.append(f'[{n}:v]format=rgba[t]'); fc.append(f'[{n+1}:v]format=rgba[p]')
     fc.append(f"[b][t]overlay=0:{ty}[b2];[b2][p]overlay=0:{py}:enable='gte(t,{tree0:.2f})',format=yuv420p[vout]")
     fc.append(f'[{n+2}:a]loudnorm=I=-14:TP=-1.5:LRA=7,afade=t=out:st={total-0.8:.2f}:d=0.8[a]')
-    out = f'{W}/out/gasper-faceless-v2.mp4'
+    out = f'{W}/out/gasper-faceless-v3.mp4'
     subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '[a]', '-c:v', 'libx264', '-crf', '17',
                     '-preset', 'medium', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k',
                     '-movflags', '+faststart', '-t', f'{total}', out], check=True)

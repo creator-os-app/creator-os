@@ -2,12 +2,12 @@
 """Gaspari Anavite Set A / Set B (Dec 6 takes). Usage: python3 anajobs.py <A|B> <WORKDIR> [clean|cap|both]
 WORKDIR/src: hook2 hook3 bodyA bodyB pour bag2 cabpoint ; WORKDIR/tx/*.json. Virtual time: hook = source time, body = 1000 + source time.
 Spans are the speech inside hand-picked windows with silences > 0.3 s (-35 dB) cut out (0.10 s padding, gaps < 0.45 s kept).
-Rules: 'Paid partnership with Gaspari Nutrition' on every export; NO music; NO watermark; never describe pills by look; no wide cabinet shot."""
+Rules: NO 'Paid partnership' pill (Tristen removed it); NO music; NO watermark; never describe pills by look; cabinet shot stays ZOOMED OUT (no punch-in, Tristen)."""
 import sys, json, subprocess, re, os
 sys.path.insert(0, os.path.dirname(__file__))
 import gasworks as G
 
-VER = os.environ.get('VER', 'v2'); W = sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else 'both'; S = lambda n: f'{W}/src/{n}.mp4'
+VER = os.environ.get('VER', 'v3'); W = sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else 'both'; S = lambda n: f'{W}/src/{n}.mp4'
 FIX = {'anovite': 'Anavite', 'antivite': 'Anavite', 'anavite': 'Anavite'}
 BV = 1000.0
 
@@ -42,7 +42,7 @@ def build_set(name, hook, hook_win, body, body_win, overlays, tail_end):
     ws = words(hook, 0.0) + words(body, BV)
     inside = lambda x: any(a - 0.05 <= x[0] <= b for _, a, b, v in [(0, s[1] + s[3], s[2] + s[3], 0) for s in segs])
     first, last = segs[0][1] + segs[0][3], segs[-1][2] + segs[-1][3]
-    pill = [('Paid partnership with Gaspari Nutrition', first, last, 330, 36)]
+    pill = None  # Tristen (Dec 6): NO 'Paid partnership' text on any video
     clean = f'{W}/out/gaspari-anavite-set{name}-clean-{VER}.mp4'
     tot = G.build(clean, None, segs, overlays, None, pill, W, tail_fade=0.45); G.loudnorm_2pass(clean)
     # captions come from a transcript of the FINISHED audio (word times already on the final clock, repeats visible)
@@ -59,7 +59,7 @@ SETS = {
  'A': dict(hook='hook3', hook_win=(0.0, 4.2), body='bodyA', body_win=[(4.25, 15.25), (29.2, 34.6), (56.57, 66.0), (80.55, 85.75), (86.22, 90.4)],
            ov=[(S('pour'), 3.0, BV + 7.3, BV + 15.2, 1, 0.5), (S('bag2'), 0.9, BV + 80.4, BV + 83.0, 1, 0.5)]),
  'B': dict(hook='hook2', hook_win=(1.8, 5.6), body='bodyB', body_win=[(5.2, 11.0), (20.95, 33.5), (47.0, 50.8), (55.4, 59.5), (59.6, 64.4)],
-           ov=[(S('cabpoint'), 2.8, BV + 6.4, BV + 8.3, 3.4, 0.5), (S('pour'), 3.0, BV + 47.1, BV + 50.8, 1, 0.5), (S('bag2'), 0.9, BV + 55.9, BV + 58.6, 1, 0.5)]),
+           ov=[(S('cabpoint'), 2.8, BV + 6.4, BV + 8.3, 1, 0.5), (S('pour'), 3.0, BV + 47.1, BV + 50.8, 1, 0.5), (S('bag2'), 0.9, BV + 55.9, BV + 58.6, 1, 0.5)]),
 }
 if __name__ == '__main__':
     c = SETS[sys.argv[1]]
