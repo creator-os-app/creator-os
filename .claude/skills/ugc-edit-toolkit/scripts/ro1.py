@@ -13,12 +13,18 @@ def fixwords(ws):
     out = []
     for w in ws:
         t = w[2].strip(); core = t.strip(' ,.?!'); lc = core.lower()
-        if lc in ('jims', 'chimps', 'gyms', 'chips', 'chimp'): t = t.replace(core, 'Chimps' if lc != 'chimp' else 'Chimp')
+        if lc in ('jims', 'chimps', 'gyms', 'chips', 'james', 'jams'): t = t.replace(core, 'Chimps')
+        elif lc == 'chimp': t = t.replace(core, 'Chimp')
+        elif lc == 'shim': t = t.replace(core, 'Chimp')
+        elif lc == 'wish': t = t.replace(core, 'wear shoes')
         elif lc == 'fission': t = t.replace(core, 'Fission')
         elif lc == '30': t = t.replace(core, 'thirty')
         out.append([w[0], w[1], t])
     for i in range(len(out) - 2):
         if out[i][2].lower().startswith('like') and out[i + 1][2].lower().startswith('your') and out[i + 2][2].lower().startswith('barefoot'): out[i + 1][2] = "you're"
+    for i in range(1, len(out) - 1):   # whisper drops 'Us,' before 'we jam our feet'
+        if out[i][2].lower() == 'we' and out[i + 1][2].lower().startswith('jam') and out[i - 1][2].lower().startswith('do'):
+            out.insert(i, [out[i][0] - 0.66, out[i][0] - 0.42, 'Us,']); break
     for i in range(len(out) - 1):
         if out[i][2].lower().startswith('so') and out[i + 1][2].lower().startswith('flexes'): out[i][2] = 'The sole'
     return out
