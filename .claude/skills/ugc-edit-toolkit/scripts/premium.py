@@ -3,7 +3,8 @@ make_seq(words_final_clock, outdir, total, fix) -> (outdir, y). words = [[s,e,w]
 import os, re, shutil
 from PIL import Image, ImageDraw, ImageFont
 FX = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
-GOLD = (255, 201, 51); BAND_Y, BAND_H = 1160, 400
+import os as _os
+GOLD = tuple(int(_os.environ["HILITE"][i:i+2], 16) for i in (0, 2, 4)) if _os.environ.get("HILITE") else (255, 201, 51); BAND_Y, BAND_H = 1160, 400
 
 def cards(words, fix, maxw=3):
     out, cur = [], []
