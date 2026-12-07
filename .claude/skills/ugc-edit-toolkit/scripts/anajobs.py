@@ -2,12 +2,12 @@
 """Gaspari Anavite Set A / Set B (Dec 6 takes). Usage: python3 anajobs.py <A|B> <WORKDIR> [clean|cap|both]
 WORKDIR/src: hook2 hook3 bodyA bodyB pour bag2 cabpoint ; WORKDIR/tx/*.json. Virtual time: hook = source time, body = 1000 + source time.
 Spans are the speech inside hand-picked windows with silences > 0.3 s (-35 dB) cut out (0.10 s padding, gaps < 0.45 s kept).
-Rules: NO 'Paid partnership' pill (Tristen removed it); NO music; NO watermark; never describe pills by look; cabinet shot stays ZOOMED OUT (no punch-in, Tristen)."""
+Rules: 'Paid partnership with Gaspari Nutrition' pill in the LAST 5 SECONDS only (Tristen); NO music; NO watermark; never describe pills by look; cabinet shot stays ZOOMED OUT (no punch-in, Tristen)."""
 import sys, json, subprocess, re, os
 sys.path.insert(0, os.path.dirname(__file__))
 import gasworks as G
 
-VER = os.environ.get('VER', 'v3'); W = sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else 'both'; S = lambda n: f'{W}/src/{n}.mp4'
+VER = os.environ.get('VER', 'v5'); W = sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else 'both'; S = lambda n: f'{W}/src/{n}.mp4'
 FIX = {'anovite': 'Anavite', 'antivite': 'Anavite', 'anavite': 'Anavite'}
 BV = 1000.0
 
@@ -42,7 +42,7 @@ def build_set(name, hook, hook_win, body, body_win, overlays, tail_end):
     ws = words(hook, 0.0) + words(body, BV)
     inside = lambda x: any(a - 0.05 <= x[0] <= b for _, a, b, v in [(0, s[1] + s[3], s[2] + s[3], 0) for s in segs])
     first, last = segs[0][1] + segs[0][3], segs[-1][2] + segs[-1][3]
-    pill = None  # Tristen (Dec 6): NO 'Paid partnership' text on any video
+    pill = [('Paid partnership with Gaspari Nutrition', -5.0, 0, 330, 36)]  # Tristen (Dec 6): pill in the LAST 5 SECONDS only
     clean = f'{W}/out/gaspari-anavite-set{name}-clean-{VER}.mp4'
     tot = G.build(clean, None, segs, overlays, None, pill, W, tail_fade=0.45); G.loudnorm_2pass(clean)
     # captions come from a transcript of the FINISHED audio (word times already on the final clock, repeats visible)

@@ -91,7 +91,7 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
         for j, it in enumerate(items):
             txt, t0, t1 = it[:3]; yy = it[3] if len(it) > 3 else y; sz = it[4] if len(it) > 4 else size
             p = f'{work}/tmp/{tag}{j}.png'; yo = cap_png(p, txt, yy, sz, font, 940 if not pill else 860, pill)
-            f0, f1 = (t0, t1) if (cap_final and tag == 'cap') else (fin(t0), fin(t1))
+            f0, f1 = (t0, t1) if (cap_final and tag == 'cap') else ((total + t0, total) if t0 < 0 else (fin(t0), fin(t1)))  # t0 < 0: last |t0| seconds
             ins.extend(['-framerate', '30', '-loop', '1', '-t', f'{f1 + 0.1:.3f}', '-i', p])
             fc.append(f'[{k}:v]format=rgba[c{tag}{j}]')
             fc.append(f'[{cur}][c{tag}{j}]overlay=0:{yo}:enable=\'between(t,{f0:.3f},{f1:.3f})\'[cv{tag}{j}]')
