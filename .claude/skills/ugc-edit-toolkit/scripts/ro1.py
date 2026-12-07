@@ -9,6 +9,18 @@ W = sys.argv[2]; S = lambda n: f'{W}/src/{n}.mp4'; A.W = W
 NAME = 'abstract-chimp-roots'; B = 200.0
 OV = [('drive', 13.0, B + 23.9, B + 25.5), ('unbox', 14.5, B + 27.7, B + 30.2), ('sjump', 6.3, B + 35.9, B + 38.8), ('unbox', 12.3, B + 38.9, B + 41.4)]
 def probe(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
+SCRIPT = ("Chimps don't wear shoes. So why do we? Think about it. Chimps share almost all of our DNA. Same feet, basically. They spend their entire lives barefoot, gripping, climbing, toes spread out, doing what toes are supposed to do. "
+ "Us, we jam our feet into narrow little boxes before we can even walk, and then we wonder why our feet are wrecked by thirty. We didn't evolve in shoes, we evolved barefoot. Everything about your foot, the arch, the toes, the way it bends, was built to touch the ground. "
+ "These are the Fission from Abstract Chimp. Wide toe box, so your toes spread like they're meant to. Zero drop, so you stand flat like you're barefoot. The sole flexes with your foot instead of locking it in place. It's not going backwards, it's getting back to our roots. Link's right there, your feet already know what to do.")
+def repunct(out):
+    # whisper sometimes returns no punctuation/case: lay the verified script's punctuation onto matching words (difflib on normalised words)
+    import difflib, re
+    norm = lambda x: re.sub(r"[^a-z0-9']", '', x.lower())
+    sw = SCRIPT.split(); a = [norm(x) for x in sw]; b = [norm(x[2]) for x in out]
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == 'equal':
+            for k in range(i2 - i1): out[j1 + k][2] = sw[i1 + k]
+    return out
 def fixwords(ws):
     out = []
     for w in ws:
@@ -20,6 +32,7 @@ def fixwords(ws):
         elif lc == 'fission': t = t.replace(core, 'Fission')
         elif lc == '30': t = t.replace(core, 'thirty')
         out.append([w[0], w[1], t])
+    out = repunct(out)
     for i in range(len(out) - 2):
         if out[i][2].lower().startswith('like') and out[i + 1][2].lower().startswith('your') and out[i + 2][2].lower().startswith('barefoot'): out[i + 1][2] = "you're"
     for i in range(1, len(out) - 1):   # whisper drops 'Us,' before 'we jam our feet'
