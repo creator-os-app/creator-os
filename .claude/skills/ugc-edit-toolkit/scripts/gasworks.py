@@ -37,7 +37,7 @@ def cap_png(path, text, y_center=1344, size=66, font=FONT, maxw=900, pill=False)
     box = img.getchannel('A').getbbox() or (0, 0, 1080, 2); y0b = max(0, box[1] - 4) & ~1; y1b = min(1920, box[3] + 4)
     y1b = y0b + ((y1b - y0b + 1) & ~1); img.crop((0, y0b, 1080, y1b)).save(path); return y0b
 
-def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0.35, clip_end_pad=0.0, cap_final=False):
+def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0.35, clip_end_pad=0.0, cap_final=False, capseq=None):
     os.makedirs(f'{work}/tmp', exist_ok=True)
     fps = 30
     # final timeline (frame-quantised)
@@ -97,6 +97,9 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
             fc.append(f'[{cur}][c{tag}{j}]overlay=0:{yo}:enable=\'between(t,{f0:.3f},{f1:.3f})\'[cv{tag}{j}]')
             cur = f'cv{tag}{j}'; k += 1
     if captions: add_png(captions, 74, FONT, 1344, False, 'cap')
+    if capseq:  # House Premium: per-frame RGBA sequence (dir with %05d.png, y offset) on the FINAL clock
+        ins.extend(['-framerate', '30', '-i', f'{capseq[0]}/%05d.png']); fc.append(f'[{k}:v]format=rgba[cseq]')
+        fc.append(f'[{cur}][cseq]overlay=0:{capseq[1]}:eof_action=pass[cvseq]'); cur = 'cvseq'; k += 1
     if pills: add_png(pills, 40, FONT_R, 1560, True, 'pill')
     fc.append(f'[{cur}]format=yuv420p[vout]')
     cmd = ['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '[aout]',
