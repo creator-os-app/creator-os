@@ -103,7 +103,7 @@ def faceless2():
     ins, fc = [], []
     for i, (k, ss, d) in enumerate(clips):
         ins += ['-ss', f'{ss}', '-t', f'{d}', '-i', S(k)]
-        fc.append(f'[{i}:v]scale=in_range=pc:out_range=tv,scale=1080:1920:flags=lanczos,unsharp=5:5:1.0:5:5:0.0,setsar=1,fps=30,setpts=PTS-STARTPTS[v{i}]')
+        fc.append(f'[{i}:v]scale=in_range=pc:out_range=tv,scale=1080:1920:flags=lanczos,unsharp=5:5:1.0:5:5:0.0,setsar=1,setpts=N/(30*TB)[v{i}]')
     n = len(clips)
     fc.append(''.join(f'[v{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0[b]')
     ins += ['-framerate', '30', '-loop', '1', '-t', f'{total}', '-i', f'{W}/tmp/top2.png', '-framerate', '30', '-loop', '1', '-t', f'{total}', '-i', f'{W}/tmp/price2.png', '-i', f'{W}/tmp/xmas_bed.wav']

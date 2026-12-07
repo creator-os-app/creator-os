@@ -54,21 +54,38 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
             if ts < a and best is None: return f0
         return total if best is None and ts > maps[-1][1] else (best or 0)
     ins, fc = [], []
-    for i, (a, b, f0, d) in enumerate(maps):
+    for i, (a, b, f0, d) in enumerate(maps):  # inputs 0..n-1 carry the AUDIO of each kept span
         ins += ['-ss', f'{srcs[i][1]:.3f}', '-t', f'{d:.3f}', '-i', srcs[i][0]]
-        fc.append(f'[{i}:v]scale=in_range=pc:out_range=tv,scale=1080:1920:flags=lanczos,setsar=1,fps=30,setpts=PTS-STARTPTS[t{i}]')
         fc.append(f'[{i}:a]highpass=f=80,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[ta{i}]')
     n = len(maps)
-    fc.append(''.join(f'[t{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0[v0]')
     fc.append(''.join(f'[ta{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=9,afade=t=out:st={total-tail_fade:.3f}:d={tail_fade}[aout]')
-    cur = 'v0'; k = n
-    for j, (src, cs, t0, t1, zoom, cy) in enumerate(overlays):
-        f0, f1 = fin(t0), fin(t1); d = max(0.1, f1 - f0)
-        ins += ['-ss', f'{cs:.3f}', '-t', f'{d + 0.1:.3f}', '-i', src]
-        z = f'crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})/2:(ih-ih/{zoom})*{cy},' if zoom != 1 else ''
-        fc.append(f'[{k}:v]scale=in_range=pc:out_range=tv,{z}scale=1080:1920:flags=lanczos,unsharp=5:5:1.0:5:5:0.0,setsar=1,fps=30,setpts=PTS-STARTPTS+{f0:.3f}/TB[o{j}]')
-        fc.append(f'[{cur}][o{j}]overlay=eof_action=pass:enable=\'between(t,{f0:.3f},{f1 - 0.001:.3f})\'[ov{j}]')
-        cur = f'ov{j}'; k += 1
+    # VIDEO: frame-exact pieces on one 30 fps grid. B-roll windows are cut in as their own pieces straight from the native clip
+    # (no fps resampling, no overlay timing) so motion stays 1:1; talking-head pieces fill the rest.
+    seg_f = [(round(m[2] * 30), round(m[3] * 30)) for m in maps]          # (start frame, n frames) per kept span
+    T = seg_f[-1][0] + seg_f[-1][1]
+    ovw = []
+    for (src, cs, t0, t1, zoom, cy) in overlays:
+        k0 = round(fin(t0) * 30); k1 = min(T, round(fin(t1) * 30)); ovw.append((k0, k1, src, cs, zoom, cy))
+    cuts = sorted({0, T} | {x for sf in seg_f for x in (sf[0], sf[0] + sf[1])} | {x for w in ovw for x in (w[0], w[1])})
+    pieces = []
+    for p, q in zip(cuts, cuts[1:]):
+        if q <= p: continue
+        w = next((w for w in ovw if w[0] <= p < w[1]), None)
+        if w: pieces.append(('b', w[2], w[3] + (p - w[0]) / 30, q - p, w[4], w[5]))
+        else:
+            si = next(i for i, sf in enumerate(seg_f) if sf[0] <= p < sf[0] + sf[1])
+            pieces.append(('t', srcs[si][0], srcs[si][1] + (p - seg_f[si][0]) / 30, q - p, 1, 0.5))
+    k = n; vp = []
+    for j, (kind, src, st, nf, zoom, cy) in enumerate(pieces):
+        ins += ['-ss', f'{st:.4f}', '-t', f'{nf / 30 + 0.25:.3f}', '-i', src]
+        if kind == 'b':
+            z = f'crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})/2:(ih-ih/{zoom})*{cy},' if zoom != 1 else ''
+            fc.append(f'[{k}:v]scale=in_range=pc:out_range=tv,{z}scale=1080:1920:flags=lanczos,unsharp=5:5:1.0:5:5:0.0,setsar=1,tpad=stop=45:stop_mode=clone,trim=end_frame={nf},setpts=N/(30*TB)[p{j}]')
+        else:
+            fc.append(f'[{k}:v]scale=in_range=pc:out_range=tv,scale=1080:1920:flags=lanczos,setsar=1,fps=30,tpad=stop=45:stop_mode=clone,trim=end_frame={nf},setpts=N/(30*TB)[p{j}]')
+        vp.append(f'[p{j}]'); k += 1
+    fc.append(''.join(vp) + f'concat=n={len(vp)}:v=1:a=0,setpts=N/(30*TB)[v0]')
+    cur = 'v0'
     def add_png(items, size, font, y, pill, tag):
         nonlocal cur, k
         for j, it in enumerate(items):
