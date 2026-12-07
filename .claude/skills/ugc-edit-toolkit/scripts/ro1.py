@@ -7,15 +7,16 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gasworks as G, anajobs as A, premium as PR
 W = sys.argv[2]; S = lambda n: f'{W}/src/{n}.mp4'; A.W = W
 NAME = 'abstract-chimp-roots'; B = 200.0
-VER = os.environ.get('VER', 'v2'); STYLE = os.environ.get('STYLE', 'a')   # a=v2 shoe wall-to-wall in product section, b=a + shoe from 'jam our feet in boxes' on, c=fast cuts with porch bits
-# v2 (Tristen: show the shoe much more while he talks): product shots wall to wall from 'built to touch the ground' to the end, short face moments between
-OV = [('drive', 13.0, B + 23.9, B + 25.5), ('unbox', 13.0, B + 25.6, B + 27.5), ('unbox', 19.0, B + 27.7, B + 30.1), ('box', 5.9, B + 30.4, B + 32.5),
-      ('drive', 16.9, B + 32.9, B + 34.0), ('box', 3.9, B + 34.1, B + 35.5), ('sjump', 6.3, B + 35.9, B + 38.8), ('unbox', 21.5, B + 38.9, B + 41.4)]
-if STYLE == 'b':
-    OV = [('unbox', 3.2, B + 11.4, B + 13.6), ('box', 8.2, B + 20.2, B + 21.9), ('box', 3.9, B + 22.4, B + 23.8)] + OV
-elif STYLE == 'c':
-    OV = [('drive', 13.0, B + 23.9, B + 25.5), ('unbox', 13.0, B + 25.6, B + 27.5), ('unbox', 19.0, B + 27.7, B + 29.0), ('sbit', 3.0, B + 29.1, B + 30.1), ('box', 5.9, B + 30.4, B + 32.5),
-          ('drive', 16.9, B + 32.9, B + 34.0), ('kick', 4.6, B + 34.1, B + 35.0), ('box', 3.9, B + 35.1, B + 35.8), ('sjump', 6.3, B + 35.9, B + 37.3), ('sbit', 10.5, B + 37.4, B + 38.8), ('unbox', 21.5, B + 38.9, B + 41.4)]
+VER = os.environ.get('VER', 'v5'); STYLE = os.environ.get('STYLE', 'a')
+# v5-v7 (Tristen: every shot must stay >= 1.5-2 s, no half-second face flashes; v6/'b' is his favourite). One face moment (25.9-27.4, the brand-name line) in the product section.
+# a: product section wall to wall on-foot + product shots.  b: a + shoe earlier (box opening on 'narrow little boxes', legs in shoes on 'arch, toes, bends').  c: more variety with porch bits, still >= 1.7 s per shot.
+if STYLE == 'a':
+    OV = [('drive', 13.0, 23.9, 25.9), ('unbox', 19.0, 27.4, 29.6), ('box', 5.8, 29.6, 32.9), ('unbox', 14.0, 32.9, 35.3), ('sjump', 5.5, 35.3, 38.8), ('strut1', 2.0, 38.8, 41.4)]
+elif STYLE == 'b':
+    OV = [('unbox', 3.2, 11.4, 13.6), ('box', 7.0, 20.2, 23.9), ('drive', 13.0, 23.9, 25.9), ('unbox', 19.0, 27.4, 29.6), ('box', 5.8, 29.6, 32.9), ('unbox', 14.0, 32.9, 35.3), ('sjump', 5.5, 35.3, 38.8), ('strut1', 2.0, 38.8, 41.4)]
+else:
+    OV = [('drive', 13.0, 23.9, 25.9), ('unbox', 19.0, 27.4, 29.2), ('sbit', 3.0, 29.2, 31.0), ('box', 5.9, 31.0, 32.9), ('kick', 4.5, 32.9, 34.9), ('box', 3.9, 34.9, 36.6), ('sjump', 5.9, 36.6, 38.8), ('unbox', 21.5, 38.8, 41.4)]
+OV = [(c, cs, B + t0, B + t1) for c, cs, t0, t1 in OV]
 def probe(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 SCRIPT = ("Chimps don't wear shoes. So why do we? Think about it. Chimps share almost all of our DNA. Same feet, basically. They spend their entire lives barefoot, gripping, climbing, toes spread out, doing what toes are supposed to do. "
  "Us, we jam our feet into narrow little boxes before we can even walk, and then we wonder why our feet are wrecked by thirty. We didn't evolve in shoes, we evolved barefoot. Everything about your foot, the arch, the toes, the way it bends, was built to touch the ground. "
