@@ -58,7 +58,7 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
         ins += ['-ss', f'{srcs[i][1]:.3f}', '-t', f'{d:.3f}', '-i', srcs[i][0]]
         fc.append(f'[{i}:a]highpass=f=80,{(afx or {}).get(srcs[i][0], "")}aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[ta{i}]')
     n = len(maps)
-    fc.append(''.join(f'[ta{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=9,afade=t=out:st={total-tail_fade:.3f}:d={tail_fade}[aout]')
+    fc.append(''.join(f'[ta{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1,apad=whole_dur={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=9,afade=t=out:st={total-tail_fade:.3f}:d={tail_fade}[aout]')
     # VIDEO: frame-exact pieces on one 30 fps grid. B-roll windows are cut in as their own pieces straight from the native clip
     # (no fps resampling, no overlay timing) so motion stays 1:1; talking-head pieces fill the rest.
     seg_f = [(round(m[2] * 30), round(m[3] * 30)) for m in maps]          # (start frame, n frames) per kept span
