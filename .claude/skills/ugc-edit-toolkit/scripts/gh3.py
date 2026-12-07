@@ -14,6 +14,10 @@ CFG = {
                  (S('legs_calf'), 12.90, 15.80, 2000.0), (S('legs_close1'), 7.30, 14.40, 3000.0), (S('legs_close2'), 3.70, 7.46, 4000.0)],
    ov=[(S('legs_ankle'), 3.85, 7.30, 9.95, 1, 0.5), (S('legs_shower'), 6.0, 1006.84, 1009.95, 1, 0.5)],
    afx={S('legs_calf'): MUTE}),
+ 'chest': dict(
+   segs=lambda: [(S('chest_clip1'), 3.62, 10.45, 0.0), (S('chest_clip2'), 3.75, 12.45, 1000.0), (S('chest_clip3'), 3.55, 9.50, 2000.0), (S('chest_closing'), 2.05, 7.95, 3000.0)],
+   ov=[(S('chest_broll'), 15.2, 3.62, 5.45, 1, 0.5), (S('chest_broll'), 17.0, 1008.37, 1010.0, 1, 0.5)],
+   afx={}),
 }
 def main(name):
     c = CFG[name]; segs = c['segs'](); os.makedirs(f'{W}/out', exist_ok=True)
@@ -24,7 +28,8 @@ def main(name):
         subprocess.run(['python3', '-I', os.path.join(os.path.dirname(__file__), 'tr.py'), clean, tx], check=True, env={**os.environ, 'HF_HUB_DISABLE_XET': '1'})
     fw = json.load(open(tx)); m = []
     for w in fw:  # whisper splits '3.0' into '3' + '.0,'
-        if m and w[2].startswith('.') and m[-1][2].strip().isdigit(): m[-1] = [m[-1][0], w[1], m[-1][2].strip() + w[2]]
+        if m and m[-1][2].strip().lower() == 'trim' and w[2].strip().lower() == 'pod': m[-1] = [m[-1][0], w[1], 'TrimPod']
+        elif m and w[2].startswith('.') and m[-1][2].strip().isdigit(): m[-1] = [m[-1][0], w[1], m[-1][2].strip() + w[2]]
         else: m.append(w)
     fw = m
     seq, txt = PR.make_seq(fw, f'{W}/capseq_{name}', tot, FIX)
