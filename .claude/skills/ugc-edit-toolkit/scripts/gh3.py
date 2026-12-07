@@ -28,7 +28,9 @@ def main(name):
         subprocess.run(['python3', '-I', os.path.join(os.path.dirname(__file__), 'tr.py'), clean, tx], check=True, env={**os.environ, 'HF_HUB_DISABLE_XET': '1'})
     fw = json.load(open(tx)); m = []
     for w in fw:  # whisper splits '3.0' into '3' + '.0,'
-        if m and m[-1][2].strip().lower() == 'trim' and w[2].strip().lower() == 'pod': m[-1] = [m[-1][0], w[1], 'TrimPod']
+        if w[2].strip(' ,.').lower() in ('70', '7d', '7-d', '7 d'): w = [w[0], w[1], '7D' + w[2].strip()[-1:] if w[2].strip()[-1:] in ',.' else '7D']  # whisper hears '7D' as '70'
+        if m and m[-1][2].strip().lower() == 'skin' and w[2].strip(' ,.').lower() == 'safe': m[-1] = [m[-1][0], w[1], 'SkinSafe' + (w[2].strip()[-1] if w[2].strip()[-1] in ',.' else '')]
+        elif m and m[-1][2].strip().lower() == 'trim' and w[2].strip().lower() == 'pod': m[-1] = [m[-1][0], w[1], 'TrimPod']
         elif m and w[2].startswith('.') and m[-1][2].strip().isdigit(): m[-1] = [m[-1][0], w[1], m[-1][2].strip() + w[2]]
         else: m.append(w)
     fw = m
