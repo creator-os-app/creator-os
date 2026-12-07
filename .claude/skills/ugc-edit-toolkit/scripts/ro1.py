@@ -7,7 +7,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gasworks as G, anajobs as A, premium as PR
 W = sys.argv[2]; S = lambda n: f'{W}/src/{n}.mp4'; A.W = W
 NAME = 'abstract-chimp-roots'; B = 200.0
-OV = [('drive', 13.0, B + 23.9, B + 25.5), ('unbox', 14.5, B + 27.7, B + 30.2), ('sjump', 6.3, B + 35.9, B + 38.8), ('unbox', 12.3, B + 38.9, B + 41.4)]
+VER = os.environ.get('VER', 'v2')
+# v2 (Tristen: show the shoe much more while he talks): product shots wall to wall from 'built to touch the ground' to the end, short face moments between
+OV = [('drive', 13.0, B + 23.9, B + 25.5), ('unbox', 13.0, B + 25.6, B + 27.5), ('unbox', 19.0, B + 27.7, B + 30.1), ('box', 5.9, B + 30.4, B + 32.5),
+      ('drive', 16.9, B + 32.9, B + 34.0), ('box', 3.9, B + 34.1, B + 35.5), ('sjump', 6.3, B + 35.9, B + 38.8), ('unbox', 21.5, B + 38.9, B + 41.4)]
 def probe(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 SCRIPT = ("Chimps don't wear shoes. So why do we? Think about it. Chimps share almost all of our DNA. Same feet, basically. They spend their entire lives barefoot, gripping, climbing, toes spread out, doing what toes are supposed to do. "
  "Us, we jam our feet into narrow little boxes before we can even walk, and then we wonder why our feet are wrecked by thirty. We didn't evolve in shoes, we evolved barefoot. Everything about your foot, the arch, the toes, the way it bends, was built to touch the ground. "
@@ -44,10 +47,10 @@ def fixwords(ws):
 d = probe(S('roots')); ss = A.spans(S('roots'), [(0.0, d)], lead=0.15, pad=0.10, keep_gap=0.30); ss[0][0] = 0.0; ss[-1][1] = d + 0.75
 segs = [(S('monkey'), 13.2, 20.1, 0.0), (S('why'), 0.0, 2.2, 100.0)] + [(S('roots'), a, b, B) for a, b in ss]
 ov = [(S(c), cs, t0, t1, 1, 0.5) for c, cs, t0, t1 in OV]
-os.makedirs(f'{W}/out', exist_ok=True); clean = f'{W}/out/{NAME}-clean-v1.mp4'; tx = f'{W}/tx/final_roots.json'
+os.makedirs(f'{W}/out', exist_ok=True); clean = f'{W}/out/{NAME}-clean-{VER}.mp4'; tx = f'{W}/tx/final_roots.json'
 tot = G.build(clean, None, segs, ov, None, [], W, tail_fade=0.4); G.loudnorm_2pass(clean)
 subprocess.run(['python3', '-I', os.path.join(os.path.dirname(__file__), 'tr2.py'), clean, tx], check=True, env={**os.environ, 'HF_HUB_DISABLE_XET': '1'})
 seq, txt = PR.make_seq(fixwords(json.load(open(tx))), f'{W}/capseq_roots', tot, {'abstract': 'Abstract', 'chimp': 'Chimp'})
-with open(f'{W}/out/captions-roots-v1.txt', 'w') as f:
+with open(f'{W}/out/captions-roots-{VER}.txt', 'w') as f:
     for t, a, b in txt: f.write(f'{a:7.2f}-{b:7.2f}  {t}\n')
-fn = f'{W}/out/{NAME}-v1.mp4'; G.build(fn, None, segs, ov, None, [], W, tail_fade=0.4, capseq=seq); G.loudnorm_2pass(fn); print('roots total', round(tot, 2))
+fn = f'{W}/out/{NAME}-{VER}.mp4'; G.build(fn, None, segs, ov, None, [], W, tail_fade=0.4, capseq=seq); G.loudnorm_2pass(fn); print('roots total', round(tot, 2))
