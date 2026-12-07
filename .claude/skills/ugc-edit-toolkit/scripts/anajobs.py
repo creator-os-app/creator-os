@@ -56,7 +56,7 @@ def build_set(name, hook, hook_win, body, body_win, overlays, tail_end):
     return res, caps, segs
 
 SETS = {
- 'A': dict(hook='hook3', hook_win=(0.0, 4.2), body='bodyA', body_win=[(4.25, 15.25), (29.2, 34.6), (56.57, 66.0), (80.55, 85.75), (86.22, 90.4)],
+ 'A': dict(hook='hook3', hook_win=(1.7, 4.2), body='bodyA', body_win=[(4.25, 15.25), (29.2, 34.6), (56.57, 66.0), (80.55, 85.75), (86.22, 90.4)],
            ov=[(S('pour'), 3.0, BV + 7.3, BV + 15.2, 1, 0.5), (S('bag2'), 0.9, BV + 80.4, BV + 83.0, 1, 0.5)]),
  'B': dict(hook='hook2', hook_win=(1.8, 5.6), body='bodyB', body_win=[(5.2, 11.0), (20.95, 33.5), (47.0, 50.8), (55.4, 59.5), (59.6, 64.4)],
            ov=[(S('cabpoint'), 2.8, BV + 6.4, BV + 8.3, 1, 0.5), (S('pour'), 3.0, BV + 47.1, BV + 50.8, 1, 0.5), (S('bag2'), 0.9, BV + 55.9, BV + 58.6, 1, 0.5)]),
