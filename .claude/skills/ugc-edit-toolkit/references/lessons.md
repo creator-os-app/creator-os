@@ -50,3 +50,7 @@
 - Sources (takes, clips, recordings) can all be 720x1280; "full res" then means the 1080x1920 container, delivered via Drive (`gdrive.py upload`), since chat transfers shrink files.
 - Site UI animations (text-scramble "MAKING YOUR 7GC5K" on Oraku's making page, ~0.4 s) can be cut out by splitting the recording insert into two parts and jumping the second `ss`; verify frame by frame.
 - Drive CLI: `gdrive.py list|download|upload`; needs Tristen's one-minute sign-in each session (client JSON + auth-url/auth-finish). The first upload attempt was blocked by the safety check until he said "upload them".
+
+## Anavite v6 (Dec 7)
+- Drive files are private: `curl` on drive.usercontent.google.com returns the sign-in HTML (it saves as a ~925 KB "mp4"; check with `file`). Use the Drive connector `download_file_content` (saves to a tool-results path, max 10 MB) or `gdrive.py` after Tristen's sign-in. Takes over 10 MB (Anavite body-setA 24 MB, body-setB 16.7 MB) need his sign-in or a smaller copy.
+- Anavite bag B-roll: `broll-bag-insert-take2-use-this-one.mp4` is the BROWN BACKPACK (packets into the jar/backpack, ends on a thumbs-up). `broll-bag-insert-take1.mp4` is the black WATER BOTTLE BAG with ONE packet going in. Tristen's rule: one packet, water bottle bag only. anajobs.py `bag2` must become take1 for v6, in both sets.
