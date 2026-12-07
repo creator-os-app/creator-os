@@ -7,10 +7,15 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gasworks as G, anajobs as A, premium as PR
 W = sys.argv[2]; S = lambda n: f'{W}/src/{n}.mp4'; A.W = W
 NAME = 'abstract-chimp-roots'; B = 200.0
-VER = os.environ.get('VER', 'v2')
+VER = os.environ.get('VER', 'v2'); STYLE = os.environ.get('STYLE', 'a')   # a=v2 shoe wall-to-wall in product section, b=a + shoe from 'jam our feet in boxes' on, c=fast cuts with porch bits
 # v2 (Tristen: show the shoe much more while he talks): product shots wall to wall from 'built to touch the ground' to the end, short face moments between
 OV = [('drive', 13.0, B + 23.9, B + 25.5), ('unbox', 13.0, B + 25.6, B + 27.5), ('unbox', 19.0, B + 27.7, B + 30.1), ('box', 5.9, B + 30.4, B + 32.5),
       ('drive', 16.9, B + 32.9, B + 34.0), ('box', 3.9, B + 34.1, B + 35.5), ('sjump', 6.3, B + 35.9, B + 38.8), ('unbox', 21.5, B + 38.9, B + 41.4)]
+if STYLE == 'b':
+    OV = [('unbox', 3.2, B + 11.4, B + 13.6), ('box', 8.2, B + 20.2, B + 21.9), ('box', 3.9, B + 22.4, B + 23.8)] + OV
+elif STYLE == 'c':
+    OV = [('drive', 13.0, B + 23.9, B + 25.5), ('unbox', 13.0, B + 25.6, B + 27.5), ('unbox', 19.0, B + 27.7, B + 29.0), ('sbit', 3.0, B + 29.1, B + 30.1), ('box', 5.9, B + 30.4, B + 32.5),
+          ('drive', 16.9, B + 32.9, B + 34.0), ('kick', 4.6, B + 34.1, B + 35.0), ('box', 3.9, B + 35.1, B + 35.8), ('sjump', 6.3, B + 35.9, B + 37.3), ('sbit', 10.5, B + 37.4, B + 38.8), ('unbox', 21.5, B + 38.9, B + 41.4)]
 def probe(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 SCRIPT = ("Chimps don't wear shoes. So why do we? Think about it. Chimps share almost all of our DNA. Same feet, basically. They spend their entire lives barefoot, gripping, climbing, toes spread out, doing what toes are supposed to do. "
  "Us, we jam our feet into narrow little boxes before we can even walk, and then we wonder why our feet are wrecked by thirty. We didn't evolve in shoes, we evolved barefoot. Everything about your foot, the arch, the toes, the way it bends, was built to touch the ground. "
