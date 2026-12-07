@@ -37,7 +37,7 @@ def cap_png(path, text, y_center=1344, size=66, font=FONT, maxw=900, pill=False)
     box = img.getchannel('A').getbbox() or (0, 0, 1080, 2); y0b = max(0, box[1] - 4) & ~1; y1b = min(1920, box[3] + 4)
     y1b = y0b + ((y1b - y0b + 1) & ~1); img.crop((0, y0b, 1080, y1b)).save(path); return y0b
 
-def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0.35, clip_end_pad=0.0, cap_final=False, capseq=None):
+def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0.35, clip_end_pad=0.0, cap_final=False, capseq=None, afx=None):
     os.makedirs(f'{work}/tmp', exist_ok=True)
     fps = 30
     # final timeline (frame-quantised)
@@ -56,7 +56,7 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
     ins, fc = [], []
     for i, (a, b, f0, d) in enumerate(maps):  # inputs 0..n-1 carry the AUDIO of each kept span
         ins += ['-ss', f'{srcs[i][1]:.3f}', '-t', f'{d:.3f}', '-i', srcs[i][0]]
-        fc.append(f'[{i}:a]highpass=f=80,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[ta{i}]')
+        fc.append(f'[{i}:a]highpass=f=80,{(afx or {}).get(srcs[i][0], "")}aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[ta{i}]')
     n = len(maps)
     fc.append(''.join(f'[ta{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=9,afade=t=out:st={total-tail_fade:.3f}:d={tail_fade}[aout]')
     # VIDEO: frame-exact pieces on one 30 fps grid. B-roll windows are cut in as their own pieces straight from the native clip
