@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
 import gasworks as G, anajobs as A, premium as PR
 W = sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else 'render'; BV = 1000.0; S = lambda n: f'{W}/src/{n}.mp4'
-FIX = {'anovite': 'Anavite', 'antivite': 'Anavite', 'anavite': 'Anavite', 'multipack': 'Multi-Pack', 'multie': 'Multi', 'antibody': 'Anavite', 'kaspari': 'Gaspari', "kaspari's": "Gaspari's", 'gasparis': "Gaspari's", 'whole': 'full'}  # whole->full: closing line is verbatim 'See the full formula'
+FIX = {'anovite': 'Anavite', 'antivite': 'Anavite', 'anavite': 'Anavite', 'multipack': 'Multi-Pack', 'multie': 'Multi', 'antibody': 'Anavite', 'antivi': 'Anavite', 'anavi': 'Anavite', 'kaspari': 'Gaspari', "kaspari's": "Gaspari's", 'gasparis': "Gaspari's", 'whole': 'full'}  # whole->full: closing line is verbatim 'See the full formula'
 A.W = W
 CFG = {
  'A': dict(segs=lambda: [(S('hook1'), 3.65, 8.55, 0.0)] + [(S('bodyA'), a, b, BV) for a, b in A.spans(S('bodyA'), [(3.70, 7.0), (7.2, 15.3), (29.1, 34.65), (80.4, 85.2), (85.2, 90.4)], keep_gap=0.45)],
@@ -25,11 +25,11 @@ def speech_rms(path, spans_):
     return 10 * np.log10(np.mean(out) + 1e-12)
 
 def match_filters(segs):
-    # Muse's 720p body copies are low-bitrate re-encodes (~48 kbps, duller top end, ~5 dB quieter than the hook takes): match level + add a gentle treble shelf
+    # level match body to hook (bodies are quieter than the hook takes). NOTE: use the ORIGINAL body files (lossless parts joined, see skill), never the 720p-under10mb copies
     hook = [s for s in segs if s[3] == 0.0]; body = [s for s in segs if s[3] != 0.0]
     ref = speech_rms(hook[0][0], [(s[1], s[2]) for s in hook]); got = speech_rms(body[0][0], [(s[1], s[2]) for s in body]); g = ref - got
-    print(f'speech rms hook {ref:.1f} dB, body {got:.1f} dB -> body gain {g:+.1f} dB + treble shelf')
-    return {body[0][0]: f'highshelf=f=3500:g=4,volume={g:.2f}dB,'}
+    print(f'speech rms hook {ref:.1f} dB, body {got:.1f} dB -> body gain {g:+.1f} dB')
+    return {body[0][0]: f'volume={g:.2f}dB,'}
 
 def main(name):
     c = CFG[name]; segs = c['segs']()
