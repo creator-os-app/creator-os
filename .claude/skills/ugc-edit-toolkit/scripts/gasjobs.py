@@ -17,11 +17,11 @@ def words(k, drop=(), retime=None):
 
 def v5():
     w = words('v5'); caps = G.phrases(w, FIX, 6)
-    ov = [(S('pendant'), 9.0, 10.95, 11.75, 1, 0.5), (S('braceletb'), 7.5, 11.75, 12.45, 1, 0.5),
+    ov = [(S('pendant'), 9.6, 10.95, 11.75, 2.5, 0.42), (S('braceletb'), 7.5, 11.75, 12.45, 1, 0.5),
           (S('chain'), 3.5, 12.45, 13.25, 1, 0.5), (S('ring'), 5.0, 13.25, 14.0, 1, 0.5),
           (S('flat1'), 1.0, 14.0, 16.55, 1, 0.5), (S('flat2'), 6.0, 16.55, 18.5, 1, 0.5),
           (S('loadin'), 1.0, 18.5, 19.9, 1, 0.5), (S('loadin'), 21.0, 19.9, 20.9, 1, 0.5), (S('tree'), 2.8, 20.9, 22.3, 1, 0.5)]
-    return G.build(f'{W}/out/gasper-video5-girlfriend-v2.mp4', S('v5'), [(0.0, 23.14)], ov, caps, [(PILL, 16.6, 23.14)], W), caps
+    return G.build(f'{W}/out/gasper-video5-girlfriend-v3.mp4', S('v5'), [(0.0, 23.14)], ov, caps, [(PILL, 16.6, 23.14)], W), caps
 
 def v4():
     w = json.load(open(f'{W}/tx/v4.json'))
