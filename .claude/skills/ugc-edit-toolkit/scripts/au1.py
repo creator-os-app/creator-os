@@ -11,9 +11,9 @@ W = sys.argv[2]; S = lambda n: f'{W}/src/{n}.mp4'; A.W = W
 TAIL = 0.75
 # take duration, out name, B-roll overlays (t0, t1, cs) in take time
 CFG = {
- 'v1': dict(take='t1', dur=25.71, name='aurelius-v1-trust-v1', ov=[(9.05, 11.30, 2.0), (13.55, 16.30, 8.2), (16.70, 20.75, 24.0), (22.30, 23.80, 26.0), (24.95, 99, 0.8)]),
- 'v2': dict(take='t2', dur=22.54, name='aurelius-v2-everything-right-v1', ov=[(14.10, 17.30, 7.0), (17.30, 19.40, 29.0), (21.75, 99, 1.0)]),
- 'v3': dict(take='t3', dur=22.97, name='aurelius-v3-supplement-stack-v1', ov=[(13.80, 15.95, 13.0), (16.00, 18.45, 24.3), (18.45, 20.60, 8.4), (22.10, 99, 1.0)]),
+ 'v1': dict(take='t1', dur=25.71, name='aurelius-v1-trust-v1', ov=[(9.05, 11.30, 2.0), (13.55, 15.10, 7.85), (16.70, 20.75, 24.0), (22.30, 23.80, 26.0), (24.95, 99, 0.8)]),
+ 'v2': dict(take='t2', dur=22.54, name='aurelius-v2-everything-right-v1', ov=[(14.10, 17.15, 6.3), (17.30, 19.40, 29.0), (21.75, 99, 1.0)]),
+ 'v3': dict(take='t3', dur=22.97, name='aurelius-v3-supplement-stack-v1', ov=[(13.80, 15.60, 6.4), (16.00, 18.45, 24.3), (18.45, 20.60, 7.2), (22.10, 99, 1.0)]),
 }
 FIXW = {'aurelius': 'Aurelius', 'whether': 'whether', 'weather': 'whether', 'legit': 'LegitScript', 'script': '', 'nad': 'NAD+', 'plus': ''}
 FIXV = {'v1': {'links': "link's", 'peptide': 'peptide'}}

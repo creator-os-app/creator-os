@@ -66,3 +66,8 @@
 - Segments with a virtual offset (screen lead-ins at +100) are not in time order: any "face time -> final time" map must search for containment, not stop at the first later segment (st1.py `fin`).
 - Tristen's feedback on cutaway pacing: hold a cutaway at least 1.5-2 s while he talks; no half-second face flashes between shots.
 - Over-10 MB finals: SendUserFile to him, he drops them in Drive 02 by hand. Don't re-encode around the connector cap and don't try the Crosswalk upload route (403).
+
+## Dec 8 (Aurelius)
+- Website-scroll B-roll: check last frames of each beat for claims/prices creeping in; log a time map of the recording first.
+- fin() gap mapping: a B-roll edge inside a cut pause must map to the start of the next kept span, or captions get swallowed.
+- Whisper times can run 0.3-0.7 s early; use RMS onsets for cuts. Pick-up clips are 'p' parts (own audio, voff 200) in st1.py.
