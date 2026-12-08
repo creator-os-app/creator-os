@@ -11,13 +11,13 @@ W = sys.argv[2]; S = lambda n: f'{W}/src/{n}.mp4'; A.W = W
 TAIL = 0.75
 # take duration, out name, B-roll overlays (t0, t1, cs) in take time
 CFG = {
- 'v1': dict(take='t1', dur=25.71, name='aurelius-v1-trust-v1', ov=[(9.05, 11.30, 2.0), (13.40, 15.90, 8.2), (16.40, 20.55, 24.0), (22.25, 23.75, 26.0), (23.75, 99, 0.8)]),
- 'v2': dict(take='t2', dur=22.54, name='aurelius-v2-everything-right-v1', ov=[(14.10, 17.30, 7.0), (17.30, 19.35, 29.0), (20.55, 99, 1.0)]),
- 'v3': dict(take='t3', dur=22.97, name='aurelius-v3-supplement-stack-v1', ov=[(13.80, 15.95, 13.0), (16.00, 18.45, 24.3), (18.45, 20.60, 8.4), (22.00, 99, 1.0)]),
+ 'v1': dict(take='t1', dur=25.71, name='aurelius-v1-trust-v1', ov=[(9.05, 11.30, 2.0), (13.55, 16.30, 8.2), (16.70, 20.75, 24.0), (22.30, 23.80, 26.0), (24.95, 99, 0.8)]),
+ 'v2': dict(take='t2', dur=22.54, name='aurelius-v2-everything-right-v1', ov=[(14.10, 17.30, 7.0), (17.30, 19.40, 29.0), (21.75, 99, 1.0)]),
+ 'v3': dict(take='t3', dur=22.97, name='aurelius-v3-supplement-stack-v1', ov=[(13.80, 15.95, 13.0), (16.00, 18.45, 24.3), (18.45, 20.60, 8.4), (22.10, 99, 1.0)]),
 }
 FIXW = {'aurelius': 'Aurelius', 'whether': 'whether', 'weather': 'whether', 'legit': 'LegitScript', 'script': '', 'nad': 'NAD+', 'plus': ''}
 FIXV = {'v1': {'links': "link's", 'peptide': 'peptide'}}
-PHR = {'v3': [(['i', 'still', 'licensed'], ['I', 'asked', 'a', 'licensed'])], 'v1': [(['legit', 'script', 'certified'], ['LegitScript', 'certified,'])], 'v3b': []}
+PHR = {'v3': [(['i', 'still', 'licensed'], ['I', 'asked', 'a', 'licensed'])], 'v1': [(['legit', 'script', 'certified'], ['LegitScript', 'certified,']), (['u', 's', 'licensed'], ['US', 'licensed'])], 'v3b': []}
 v = sys.argv[1]; C = CFG[v]; face = S(C['take']); dur = C['dur']; end = dur + TAIL
 sp = A.spans(face, [(0.0, dur)], lead=0.04, pad=0.10, keep_gap=0.30); sp[0][0] = 0.0; sp[-1][1] = end
 segs = [(face, a, b, 0.0) for a, b in sp]
@@ -25,10 +25,11 @@ ov = [(S('scrollc'), cs, t0, min(t1, end), 1, 0.5) for t0, t1, cs in C['ov']]
 maps = []; t = 0.0
 for path, a, b, voff in segs:
     d = round((b - a) * 30) / 30; maps.append((a + voff, b + voff, t, d)); t += d
-def fin(ts):
+def fin(ts):   # take time -> final time; a time inside a cut pause maps to the START of the next kept span
     for a, b, f0, d in maps:
         if a <= ts <= b: return f0 + (ts - a)
-    return min(maps, key=lambda m: min(abs(ts - m[0]), abs(ts - m[1])))[2]
+    nxt = [m for m in maps if m[0] > ts]
+    return nxt[0][2] if nxt else t
 screen_win = [(fin(t0), fin(min(t1, end))) for t0, t1, cs in C['ov']]
 os.makedirs(f'{W}/out', exist_ok=True); NAME = C['name']; clean = f'{W}/out/{NAME}-nologo-clean.mp4'; tx = f'{W}/tx/final_{v}.json'
 tot = G.build(clean, None, segs, ov, None, [], W, tail_fade=0.4); G.loudnorm_2pass(clean)
