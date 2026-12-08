@@ -20,12 +20,17 @@ def title_png(path, text, y_center=420, size=84, font=None, maxw=900, pill=False
     box = img.getchannel('A').getbbox(); y0b = max(0, box[1] - 4) & ~1; y1b = min(1920, box[3] + 4); y1b = y0b + ((y1b - y0b + 1) & ~1)
     img.crop((0, y0b, 1080, y1b)).save(path); return y0b
 G.cap_png = title_png
+import os as _os
+PRV = _os.environ.get('PRV', '1')   # '1' = Dec 7 build; '2' = Lauryn Dec 8 fixes (EMF card -> 30x less electric field, hormones card deleted); '2alt' = v2 + title count changed to 4 reasons
 CARDS = [('5 reasons you should switch to this electric toothbrush', 'boxc2', 0.0, 3.6),
          ('1. ZERO microplastics. Protects from 2.3M microplastics/year', 'boxopen', 0.5, 3.8),
          ('2. Low-EMF engineered, 19x less electric field', 'cheek', 0.4, 3.6),
          ('3. Battery lasts up to 365 days', 'boxc2', 1.2, 3.2),
          ('4. Removes 10x more plaque than a manual toothbrush', 'mac', 10.0, 3.8),
          ('5. Protects your hormones, no BPA or toxic glue', 'boxopen', 7.0, 4.0)]
+if PRV != '1':
+    CARDS[2] = ('2. Low-EMF engineered, 30x less electric field', 'cheek', 0.4, 3.6); CARDS.pop()
+    if PRV == '2alt': CARDS[0] = ('4 reasons you should switch to this electric toothbrush',) + CARDS[0][1:]
 t = 0.0; ov, caps = [], []
 for txt, clip, cs, d in CARDS:
     ov.append((S(clip), cs, t, t + d, 1, 0.5)); caps.append((txt, t + 0.05, t + d - 0.05, 420, 84 if len(txt) < 40 else 76)); t += d
@@ -51,6 +56,6 @@ x = x[:int(total * sr)]; x *= np.minimum(1, (len(x) - np.arange(len(x))) / (0.8 
 with wave.open(f'{W}/tmp/music.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x * 32767).astype(np.int16).tobytes())
 base = f'{W}/out/_silent_base.mp4'
 G.build(base, None, [(S('mac'), 0.0, total, 0.0)], ov, caps, [], W, tail_fade=0.01, afx={S('mac'): 'volume=0,'})
-fn = f'{W}/out/primals-silent-5-reasons-v1.mp4'
+fn = f'{W}/out/primals-silent-5-reasons-v1.mp4' if PRV == '1' else f'{W}/out/primals-silent-5-reasons-v2.mp4' if PRV == '2' else f'{W}/out/primals-silent-4-reasons-v2.mp4'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-i', f'{W}/tmp/music.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', fn], check=True)
 os.remove(base); print('silent total', round(total, 2))

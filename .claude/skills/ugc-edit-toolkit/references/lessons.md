@@ -76,3 +76,8 @@
 - Overlay boundary shared with an inserted lead-in: gasworks fin_s() (half-open) for overlay starts; verify frame by frame at every boundary (one stray face frame = a flash).
 - premium.make_seq(..., blank_wins=...) clears captions inside screen windows (cards otherwise linger past their last word).
 - Held result screen: build a tpad-clone asset instead of freezing in the graph; check the camera clip's luma for exposure dips.
+
+## Dec 8 (PRIMALS revisions, Lauryn)
+- "No black electric toothbrush in any frame": scrub the whole video at 8-10 fps (windowed `-ss/-t` sheets; `select` + `fps` DUPLICATES frames across gaps and shows stale frames). The brush hides in face footage (hands low in frame, raised in hand) and in a B-roll clip (count7 = him at the jaw with the black brush), not only where the brand flagged. Cover with non-black B-roll, keep a clean face window only after verifying every frame.
+- pr2.py rebuilds from v1 sources with overlays specified in FINAL time (inv map), REUSES tx/final_<vid>.json (captions identical, diff of captions-*.txt) and the same audio chain: v1 vs v2 PCM identical (max diff 0) apart from the longer silent tail. Lauryn's standing rule is >= 1 s of tail after the last word (v1 had 0.75): hold = source end + 1.5.
+- pr_silent.py PRV=2/2alt: EMF card text change + card deleted (re-renders burned text; deleting a numbered reason makes the "5 reasons" title wrong, so offer a "4 reasons" alt).
