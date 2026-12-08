@@ -57,5 +57,5 @@ with open(f'{W}/out/captions-{v}.txt', 'w') as f:
 fn = f'{W}/out/{NAME}-nologo.mp4'; G.build(fn, None, segs, ov, None, [], W, tail_fade=0.4, capseq=seq); G.loudnorm_2pass(fn)
 # logo pill, every frame, top right (same size/position on all three)
 for src, dst in ((fn, f'{W}/fin/{NAME}.mp4'), (clean, f'{W}/fin/{NAME}-clean.mp4')):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', S('pill'), '-filter_complex', '[0:v][1:v]overlay=820:144[o]', '-map', '[o]', '-map', '0:a', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'copy', '-movflags', '+faststart', dst], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', f'{W}/src/pill.png', '-filter_complex', '[0:v][1:v]overlay=820:144[o]', '-map', '[o]', '-map', '0:a', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'copy', '-movflags', '+faststart', dst], check=True)
 print(v, 'total', round(tot, 2), 'B-roll', [(round(a, 2), round(b, 2)) for a, b in screen_win])
