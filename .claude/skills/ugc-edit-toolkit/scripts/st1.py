@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""STREAKS (TRYBE) pack-opening videos, Muse packet xxsopa + addenda (Dec 7-8). Usage: python3 st1.py <v1|v2|v3> <WORKDIR>
-WORKDIR/src: face1 (joined PART1/2: video concat -an copy + per-part audio aresample/apad concat), face2, face3, desk, rec2c/rec3c/rec5c (screen recordings 720x1566 pre-cropped to 720x1280, y=143).
+"""STREAKS (TRYBE) pack-opening videos, Muse packet xxsopa + addenda (Dec 7-8). Usage: python3 st1.py <v1..v6> <WORKDIR>
+WORKDIR/src: face1 (joined PART1/2: video concat -an copy + per-part audio aresample/apad concat), face2, face3, desk, rec2c/rec3c/rec5c/rec1c/rec4c/rec6c (NOTE: Muse's rec1/rec6 labels are swapped vs the packet: rec1 = Legendary Charizard $145, rec6 = Hot This Week Charizard V $31.10) (screen recordings 720x1566 pre-cropped to 720x1280, y=143).
 Structure: face hook (tight cut) [+ desk insert] -> screen lead-in (pack open + rip, rec's own audio) -> reaction: reveal frame lands on the first reaction word, screen held over the stated value, then face -> CTA.
 Captions: House Premium, FACE segments only (screen beats run clean). Clean audio chain only. NEVER imply prop cards came from the app; values stated = values on screen."""
 import sys, os, json, subprocess
@@ -10,16 +10,25 @@ W = sys.argv[2]; S = lambda n: f'{W}/src/{n}.mp4'; A.W = W
 # per video: face src, out name, ordered parts. ('f', a, b) face window (pauses cut); ('s', rec, a, b) screen lead-in from rec's own audio; overlays: (src, cs, t0, t1) in FACE take time
 CFG = {
  'v1': dict(face='face1', name='streaks-v1-dark-charizard', end=50.75,
-   parts=[('f', 2.7, 4.75), ('f', 17.45, 19.75), ('f', 20.0, 23.7), ('s', 'rec2c', 32.5, 36.5), ('f', 34.25, 38.55), ('f', 38.85, 40.75), ('f', 42.3, 50.75)],
+   parts=[('f', 2.95, 4.75), ('f', 17.45, 19.75), ('f', 20.0, 23.7), ('s', 'rec2c', 32.5, 36.5), ('f', 34.25, 38.55), ('f', 38.85, 40.75), ('f', 42.3, 50.75)],
    ov=[('desk', 0.0, 17.55, 19.7, False), ('rec2c', 36.5, 34.25, 38.55, True)]),
  'v2': dict(face='face2', name='streaks-v2-bulova', end=32.85,
    parts=[('f', 4.1, 11.85), ('s', 'rec5c', 10.7, 15.1), ('f', 18.55, 22.4), ('f', 23.8, 25.6), ('f', 28.3, 32.85)],
    ov=[('rec5c', 15.1, 18.55, 22.4, True)]),
  'v3': dict(face='face3', name='streaks-v3-pikachu', end=33.15,
-   parts=[('f', 3.5, 11.4), ('s', 'rec3c', 21.0, 25.4), ('f', 17.25, 20.5), ('f', 21.1, 22.4), ('f', 25.9, 33.15)],
+   parts=[('f', 3.9, 11.4), ('s', 'rec3c', 21.0, 25.4), ('f', 17.25, 20.5), ('f', 21.1, 22.4), ('f', 25.9, 33.15)],
    ov=[('rec3c', 25.4, 17.25, 20.5, True)]),
+ 'v4': dict(face='face4', name='streaks-v4-charizard-v', end=32.15,
+   parts=[('f', 7.4, 14.95), ('s', 'rec6c', 16.5, 20.8), ('f', 23.5, 28.4), ('f', 28.95, 32.15)],
+   ov=[('rec6c', 20.8, 23.5, 27.2, True)]),
+ 'v5': dict(face='face5', name='streaks-v5-kenneth-cole', end=24.85,
+   parts=[('f', 2.85, 8.2), ('s', 'rec4c', 7.4, 12.6), ('f', 13.55, 18.25), ('f', 18.45, 24.85)],
+   ov=[('rec4c', 12.6, 13.55, 15.85, True)]),
+ 'v6': dict(face='face6', name='streaks-v6-legendary-charizard', end=35.95,
+   parts=[('f', 3.0, 9.4), ('s', 'rec1c', 8.2, 12.4), ('f', 15.35, 19.5), ('f', 21.1, 24.15), ('f', 25.6, 26.15), ('f', 31.0, 35.95)],
+   ov=[('rec1c', 12.4, 15.35, 18.65, True)]),
 }
-FIXW = {'beulova': 'Bulova', '8950?': '$89.50', 'streaks': 'Streaks'}
+FIXW = {'beulova': 'Bulova', '8950': '$89.50', 'streaks': 'Streaks'}
 v = sys.argv[1]; C = CFG[v]; face = S(C['face'])
 segs = []; VOFF = 100.0; leadin = []
 for p in C['parts']:
@@ -35,11 +44,9 @@ maps = []; t = 0.0
 for path, a, b, voff in segs:
     d = round((b - a) * 30) / 30; maps.append((a + voff, b + voff, t, d)); t += d
 def fin(ts):
-    best = None
-    for a, b, f0, d in maps:
+    for a, b, f0, d in maps:          # segments are NOT in virtual-time order (screen lead-ins sit at +100): look for containment first
         if a <= ts <= b: return f0 + (ts - a)
-        if ts < a and best is None: return f0
-    return t if best is None and ts > maps[-1][1] else (best or 0)
+    return min(maps, key=lambda m: min(abs(ts - m[0]), abs(ts - m[1])))[2]
 screen_win = [(maps[i][2], maps[i][2] + maps[i][3]) for i in leadin] + [(fin(t0), fin(t1)) for c, cs, t0, t1, scr in C['ov'] if scr]
 os.makedirs(f'{W}/out', exist_ok=True); NAME = C['name']; clean = f'{W}/out/{NAME}-clean.mp4'; tx = f'{W}/tx/final_{v}.json'
 tot = G.build(clean, None, segs, ov, None, [], W, tail_fade=0.4); G.loudnorm_2pass(clean)

@@ -54,3 +54,15 @@
 ## Anavite v6 (Dec 7)
 - Drive files are private: `curl` on drive.usercontent.google.com returns the sign-in HTML (it saves as a ~925 KB "mp4"; check with `file`). Use the Drive connector `download_file_content` (saves to a tool-results path, max 10 MB) or `gdrive.py` after Tristen's sign-in. Takes over 10 MB (Anavite body-setA 24 MB, body-setB 16.7 MB) need his sign-in or a smaller copy.
 - Anavite bag B-roll: `broll-bag-insert-take2-use-this-one.mp4` is the BROWN BACKPACK (packets into the jar/backpack, ends on a thumbs-up). `broll-bag-insert-take1.mp4` is the black WATER BOTTLE BAG with ONE packet going in. Tristen's rule: one packet, water bottle bag only. anajobs.py `bag2` must become take1 for v6, in both sets.
+
+## Dec 7-8 (Abstract Chimp Dec 7, PRIMALS, Streaks)
+- Concat-demuxer joins of split parts duplicate audio at the join. Join video with `-an -c:v copy`, rebuild audio per part (`aresample=48000`, `apad=whole_dur=<part video dur>`) and use the concat FILTER, then mux with `-c copy`.
+- Tail hold: set the last segment end to source duration + 0.75 (tpad clones the last frame); gasworks `loudnorm_2pass` pads with `apad=whole_dur` so the hold works.
+- Mislabeled B-roll/recordings happen (Streaks rec1/rec6 swapped): contact-sheet every clip before using it.
+- Whisper: no punctuation/case and misheard brand words. Fix words in code and re-punctuate from the verified script with difflib (`repunct()` in ro1.py). tr2.py chunking can lose a whole chunk: compare word coverage with an RMS energy map.
+- Whisper's first-word time can be 0.5-0.7 s early: set cut starts from audio onset, not the transcript.
+- A killed background render can leave an orphan ffmpeg writing to the same output and corrupting it. `pgrep -af "ffmpeg|<script>"` must show 0 before a re-render (pgrep -f also matches its own shell, so recheck after a few seconds); delete outputs by name.
+- Overlay clips are forced to 1080x1920 by gasworks: pre-crop 9:19.5 screen recordings to 9:16 first.
+- Segments with a virtual offset (screen lead-ins at +100) are not in time order: any "face time -> final time" map must search for containment, not stop at the first later segment (st1.py `fin`).
+- Tristen's feedback on cutaway pacing: hold a cutaway at least 1.5-2 s while he talks; no half-second face flashes between shots.
+- Over-10 MB finals: SendUserFile to him, he drops them in Drive 02 by hand. Don't re-encode around the connector cap and don't try the Crosswalk upload route (403).
