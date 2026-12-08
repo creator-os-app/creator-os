@@ -55,7 +55,7 @@ def build(name, logo=None):
     hp = f'build/{name}_hook.png'; hook_png(HOOK[name], hp)
     out = f'out/altrx-glp1-{name}-v1.mp4' if logo else f'out/prep-{name}.mp4'
     ins = ['-i', base, '-framerate', '30', '-i', f'build/{name}_cap/%05d.png', '-loop', '1', '-t', f'{total:.3f}', '-i', hp]
-    flt = f"[0:v][1:v]overlay=0:{premium.BAND_Y}:shortest=1[a1];[a1][2:v]overlay=0:150:enable='lt(t,2.0)'[a2]"
+    flt = f"[0:v][1:v]overlay=0:{premium.BAND_Y}:shortest=1[a1];[a1][2:v]overlay=0:205:enable='lt(t,2.0)'[a2]"
     if logo:
         ins += ['-i', logo]; flt += ";[3:v]scale=-1:150[lg];[a2][lg]overlay=W-w-45:30[v]"   # logo height 150 px at 1080 wide (matches prior AltRx builds ~100 px at 720 x1.5)
     else: flt += ';[a2]null[v]'

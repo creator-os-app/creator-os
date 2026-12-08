@@ -19,3 +19,9 @@ V01 = V01_MAIN_T01 (only take); V02 = T02 (cleaner); V03 = T01 (T02 has long pau
 
 ## Build
 `scripts/axworks.py <v01|v02|v03|h1|h2|h3>`; needs `ax/<NAME>.mp4` and `tx/ax_<NAME>.json`. Ending keeps >= 0.75 s tail + 0.15 s fade (see ugc-edit-toolkit lessons).
+
+## GLP-1 batch (Dec 8, Muse packet be9q82 + logo addendum xah8or) — `scripts/ax2.py`
+Six ~20 s talking takes (bad-influence, nostalgia, worth-every-penny, double-standard, the-leak, no-insurance), native 720x1280 HEVC full-range -> 1080x1920. Work dir /root/ax2 (src/, tx/ from tr2.py, out/). `python3 ax2.py all --logo logo.png`.
+- REAL logo = Drive 01 `altrx-logo.jpg` (a 302x273 screenshot of the icon): crop (19,16,258,255), rounded-rect alpha mask (r 22.5%, 3 px inset to kill white corners) -> logo.png. Placed 150 px tall, 45 px from right, 30 px from top. Never use the old `logo()` recreation again.
+- Hook card (2 s, white rounded, bold black Inter ExtraBold 84) at y=205 so it clears the logo (y 30-180). Captions House Premium (all caps, so AltRx shows as ALTRX). Whisper fixes in `fixwords`: Alt -R -X / UltaRx / MultiRx / Altarex / AltarX -> AltRx, "GOP one" -> GLP-1, "$1 ,000".
+- Audio highpass 80 + two-pass loudnorm -14 (landed -14.2..-14.5). Tail >=0.75 s via tpad clone + 0.15 s fade. Finals are 24-31 MB: SendUserFile, he uploads to 02 by hand. Without --logo the script only makes out/prep-*.
