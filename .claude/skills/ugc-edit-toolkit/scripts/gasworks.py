@@ -49,8 +49,9 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
     total = t
     def fin(ts):  # source time -> final time (clamped into the nearest kept segment)
         best = None
-        for a, b, f0, d in maps:
+        for a, b, f0, d in maps:  # containment first: segments with a virtual offset are NOT in time order
             if a <= ts <= b: return f0 + (ts - a)
+        for a, b, f0, d in maps:
             if ts < a and best is None: return f0
         return total if best is None and ts > maps[-1][1] else (best or 0)
     ins, fc = [], []

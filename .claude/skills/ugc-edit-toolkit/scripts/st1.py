@@ -28,7 +28,9 @@ CFG = {
    parts=[('f', 3.0, 9.4), ('s', 'rec1c', 8.2, 12.4), ('f', 15.35, 19.5), ('f', 21.1, 24.15), ('f', 25.6, 26.15), ('f', 31.0, 35.95)],
    ov=[('rec1c', 12.4, 15.35, 18.65, True)]),
 }
-FIXW = {'beulova': 'Bulova', '8950': '$89.50', 'streaks': 'Streaks'}
+FIXW = {'beulova': 'Bulova', '8950': '$89.50', 'streaks': 'Streaks', 'grated': 'graded', 'freaks': 'Streaks', 'chased': 'chasing', 'car': 'card.'}
+FIXV = {'v1': {'put': 'pull'}}                                   # per-video word fixes (Whisper mishears on the clean render)
+PHR = {'v3': [(['this', 'is', 'the', 'one'], ["That's", 'the', 'one'])]}  # per-video phrase fixes
 v = sys.argv[1]; C = CFG[v]; face = S(C['face'])
 segs = []; VOFF = 100.0; leadin = []
 for p in C['parts']:
@@ -52,12 +54,23 @@ os.makedirs(f'{W}/out', exist_ok=True); NAME = C['name']; clean = f'{W}/out/{NAM
 tot = G.build(clean, None, segs, ov, None, [], W, tail_fade=0.4); G.loudnorm_2pass(clean)
 subprocess.run(['python3', '-I', os.path.join(os.path.dirname(__file__), 'tr2.py'), clean, tx], check=True, env={**os.environ, 'HF_HUB_DISABLE_XET': '1'})
 ws = json.load(open(tx)); out = []
+for pat, rep in PHR.get(v, []):
+    i = 0
+    while i + len(pat) <= len(ws):
+        if [x[2].strip(' ,.?!').lower() for x in ws[i:i + len(pat)]] == pat:
+            ws[i:i + len(pat)] = [[ws[i][0], ws[i + len(pat) - 1][1], r] if k == 0 else [ws[i][0], ws[i + len(pat) - 1][1], r] for k, r in enumerate(rep)]
+            for k, r in enumerate(rep):   # spread timings evenly over the replaced span
+                a0, b0 = ws[i][0], ws[i + len(rep) - 1][1]; ws[i + k] = [a0 + (b0 - a0) * k / len(rep), a0 + (b0 - a0) * (k + 1) / len(rep), r]
+        i += 1
+for w in ws:
+    tt = w[2].strip(); core = tt.strip(' ,.?!$').lower(); fx = {**FIXW, **FIXV.get(v, {})}
+    if core in fx: tt = tt.replace(tt.strip(' ,.?!'), fx[core]).replace('card..', 'card.')
+    w[2] = tt
+json.dump(ws, open(f'{W}/tx/fixed_{v}.json', 'w'))
 for w in ws:
     mid = (w[0] + w[1]) / 2
     if any(a - 0.02 <= mid <= b + 0.02 for a, b in screen_win): continue     # screen beats stay caption-free
-    tt = w[2].strip(); core = tt.strip(' ,.?!$').lower()
-    if core in FIXW: tt = tt.replace(tt.strip(' ,.?!'), FIXW[core])
-    out.append([w[0], w[1], tt])
+    out.append(w)
 seq, txt = PR.make_seq(out, f'{W}/capseq_{v}', tot, {'streaks': 'Streaks'})
 with open(f'{W}/out/captions-{v}.txt', 'w') as f:
     for tx_, a, b in txt: f.write(f'{a:7.2f}-{b:7.2f}  {tx_}\n')
