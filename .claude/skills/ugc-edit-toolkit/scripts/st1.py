@@ -38,6 +38,13 @@ CFG = {
  'v1c': dict(base='v1', face='face1', name='streaks-01-dark-charizard-v3', end=50.75,
    parts=[('f', 2.95, 4.75), ('f', 18.10, 19.75), ('f', 20.35, 23.7), ('s', 'rec2c', 32.5, 36.5), ('f', 34.58, 38.55), ('f', 38.85, 40.95), ('f', 46.0, 50.75)],
    ov=[('desk', 0.0, 18.10, 19.75, False), ('rec2c', 36.5, 34.58, 38.55, True)]),
+ # Dec 8 pick-up swaps (Muse packet nclskw): brand rule = play-credit pulls do not ship, so the "next to this one / these slabs" lines are replaced by Tristen's pick-ups. All cut boundaries from RMS onsets (Whisper first-word times are early). v1 of Bulova clipped the spoken "$342" at 22.4: fixed here (window runs through the whole value).
+ 'v2b': dict(base='v2', face='face2', name='streaks-02-bulova-v2', end=32.85,
+   parts=[('f', 4.28, 11.95), ('s', 'rec5c', 10.7, 15.1), ('f', 18.80, 25.78), ('p', 'pu_bulova', 2.95, 6.25), ('f', 30.22, 32.85)],
+   ov=[('rec5c', 15.1, 18.80, 23.65, True)]),
+ 'v6b': dict(base='v6', face='face6', name='streaks-06-legendary-charizard-v2', end=35.95,
+   parts=[('f', 3.44, 9.67), ('s', 'rec1c', 8.2, 12.4), ('f', 15.72, 19.80), ('p', 'pu_slabs', 3.2, 6.15), ('f', 25.30, 26.12), ('f', 31.25, 35.95)],
+   ov=[('rec1c', 12.4, 15.72, 18.70, True)]),
 }
 FIXW = {'beulova': 'Bulova', '8950': '$89.50', 'streaks': 'Streaks', 'grated': 'graded', 'freaks': 'Streaks', 'chased': 'chasing', 'car': 'card.'}
 FIXV = {'v1': {'cannot': 'I cannot', 'put': 'pull', 'shipped': 'ship', 'door': 'door.', 'streaks': 'Streaks.', 'desk': 'desk.', 'phone': 'phone.', 'collector': 'collector.'}}                                   # per-video word fixes (Whisper mishears on the clean render)
@@ -49,6 +56,8 @@ for p in C['parts']:
         sp = A.spans(face, [(p[1], p[2])], lead=0.04, pad=0.10, keep_gap=0.30)
         sp[0][0] = p[1]; sp[-1][1] = p[2]
         segs += [(face, a, b, 0.0) for a, b in sp]
+    elif p[0] == 'p':       # pick-up clip (own audio + picture, captioned like a face segment), virtual offset 200
+        segs.append((S(p[1]), p[2], p[3], 200.0))
     else:
         leadin.append(len(segs)); segs.append((S(p[1]), p[2], p[3], VOFF))
 ov = [(S(c), cs, t0, t1, 1, 0.5) for c, cs, t0, t1, scr in C['ov']]
