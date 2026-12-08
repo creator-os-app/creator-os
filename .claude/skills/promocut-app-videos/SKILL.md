@@ -20,3 +20,9 @@ The "submitted" DR videos are identical to the builds from `promocut.py` (DR1 = 
 - DR2 comma fix: `caption_img` strips punctuation (`clean`); `pcfix.py dr2` keeps the comma on "do," so the caption reads "do, do not". Output promocut-dr2-editor-callout-rev2.mp4.
 - DR1 pipeline speed-up: replaced the three app segments with picker (S1 6-20 s) -> prompt typing (22-33) -> creation/polaroid (34-51, ~4.5x) -> finished video (52-55.7, 1x), same 21.1 s total; face segments, words, captions and the App Store card timing untouched. Output promocut-dr1-the-copy-rev2.mp4.
 Run from the work dir that holds pc/, tx/, build/logo_raw.png: `python3 pcfix.py <dr1|dr2> out.mp4`.
+
+## Dec 8 revisions (Muse packet geit7e) — `scripts/pc3.py` + `scripts/pcjobs.py` (1080x1920 native builder, same look as promocut.py x1.5)
+- Vacations rev2 (Amanda Varis notes: footage held too long, rough face/app cuts): voice = whole take continuous, picture-only cutaways alternating face/app every 1.5-3.3 s (no hold over 4.2 s, no shot under 1.4 s); end card pops on the spoken "Download" (RMS onset, Whisper was 0.25 s late) over a blurred dark app frame (no face at the end). `python3 -I pcjobs.py vac /root/pc2`.
+- Recordings can be 480x1044 (same aspect as 720x1566): crop=480:980:0:64 for the card. Vacations recording map (s): Create home 0-3, picker grid 4-46, Idea prompt typing 53-60 (text complete ~60), Thinking/polaroids 64-80, finished video 96-122 (walk+cat 96-99, hotel 114, birthday cake 117-122).
+- Logo from promocut-logo.jpg: crop (21,11,369,359) of the 387x395 jpg, rounded mask 0.225.
+- Smallbiz Set A (14.2 MB) / Set B (12.1 MB) takes exceed the Drive connector cap: need <10 MB parts from Muse (stream copy) or Tristen's sign-in.
