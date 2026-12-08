@@ -16,6 +16,8 @@ elif STYLE == 'b':
     OV = [('unbox', 3.2, 11.4, 13.6), ('box', 7.0, 20.2, 23.9), ('drive', 13.0, 23.9, 25.9), ('unbox', 19.0, 27.4, 29.6), ('box', 5.8, 29.6, 32.9), ('unbox', 14.0, 32.9, 35.3), ('sjump', 5.5, 35.3, 38.8), ('strut1', 2.0, 38.8, 41.4)]
 elif STYLE == 'd':   # = b without the outdoor gravel-path (driveway) clip; face stays on the body take there (Tristen's request via Muse, Dec 7)
     OV = [('unbox', 3.2, 11.4, 13.6), ('box', 7.0, 20.2, 23.9), ('unbox', 19.0, 27.4, 29.6), ('box', 5.8, 29.6, 32.9), ('unbox', 14.0, 32.9, 35.3), ('sjump', 5.5, 35.3, 38.8), ('strut1', 2.0, 38.8, 41.4)]
+elif STYLE == 'e':   # = c (Tristen's favourite, v7) with the outdoor gravel-path clip replaced by the shoe on his foot (legs clip)
+    OV = [('box', 10.0, 23.9, 25.9), ('unbox', 19.0, 27.4, 29.2), ('sbit', 3.0, 29.2, 31.0), ('box', 5.9, 31.0, 32.9), ('kick', 4.5, 32.9, 34.9), ('box', 3.9, 34.9, 36.6), ('sjump', 5.9, 36.6, 38.8), ('unbox', 21.5, 38.8, 41.4)]
 else:
     OV = [('drive', 13.0, 23.9, 25.9), ('unbox', 19.0, 27.4, 29.2), ('sbit', 3.0, 29.2, 31.0), ('box', 5.9, 31.0, 32.9), ('kick', 4.5, 32.9, 34.9), ('box', 3.9, 34.9, 36.6), ('sjump', 5.9, 36.6, 38.8), ('unbox', 21.5, 38.8, 41.4)]
 OV = [(c, cs, B + t0, B + t1) for c, cs, t0, t1 in OV]
