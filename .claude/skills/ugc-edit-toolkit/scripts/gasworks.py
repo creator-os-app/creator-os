@@ -54,6 +54,10 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
         for a, b, f0, d in maps:
             if ts < a and best is None: return f0
         return total if best is None and ts > maps[-1][1] else (best or 0)
+    def fin_s(ts):  # overlay START: a time shared by two kept segments (cut + inserted lead-in) belongs to the LATER segment (half-open), so the overlay starts on its first frame
+        for a, b, f0, d in maps:
+            if a <= ts < b: return f0 + (ts - a)
+        return fin(ts)
     ins, fc = [], []
     for i, (a, b, f0, d) in enumerate(maps):  # inputs 0..n-1 carry the AUDIO of each kept span
         ins += ['-ss', f'{srcs[i][1]:.3f}', '-t', f'{d:.3f}', '-i', srcs[i][0]]
@@ -66,7 +70,7 @@ def build(out, talk_src, talk_segs, overlays, captions, pills, work, tail_fade=0
     T = seg_f[-1][0] + seg_f[-1][1]
     ovw = []
     for (src, cs, t0, t1, zoom, cy) in overlays:
-        k0 = round(fin(t0) * 30); k1 = min(T, round(fin(t1) * 30)); ovw.append((k0, k1, src, cs, zoom, cy))
+        k0 = round(fin_s(t0) * 30); k1 = min(T, round(fin(t1) * 30)); ovw.append((k0, k1, src, cs, zoom, cy))
     cuts = sorted({0, T} | {x for sf in seg_f for x in (sf[0], sf[0] + sf[1])} | {x for w in ovw for x in (w[0], w[1])})
     pieces = []
     for p, q in zip(cuts, cuts[1:]):

@@ -71,3 +71,8 @@
 - Website-scroll B-roll: check last frames of each beat for claims/prices creeping in; log a time map of the recording first.
 - fin() gap mapping: a B-roll edge inside a cut pause must map to the start of the next kept span, or captions get swallowed.
 - Whisper times can run 0.3-0.7 s early; use RMS onsets for cuts. Pick-up clips are 'p' parts (own audio, voff 200) in st1.py.
+
+## Dec 8 (Cibo)
+- Overlay boundary shared with an inserted lead-in: gasworks fin_s() (half-open) for overlay starts; verify frame by frame at every boundary (one stray face frame = a flash).
+- premium.make_seq(..., blank_wins=...) clears captions inside screen windows (cards otherwise linger past their last word).
+- Held result screen: build a tpad-clone asset instead of freezing in the graph; check the camera clip's luma for exposure dips.

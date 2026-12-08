@@ -37,7 +37,7 @@ def render_card(card, active, size=92):
         y += lh
     return im
 
-def make_seq(words, outdir, total, fix, maxw=3):
+def make_seq(words, outdir, total, fix, maxw=3, blank_wins=()):   # blank_wins: (a, b) final-time windows forced caption-free (cards otherwise linger up to 0.35 s past their last word)
     shutil.rmtree(outdir, ignore_errors=True); os.makedirs(outdir); cs = cards(words, fix, maxw); n = int(total * 30) + 2
     blank = f'{outdir}/blank.png'; Image.new('RGBA', (1080, BAND_H), (0, 0, 0, 0)).save(blank); cache = {}; txt = []
     for ci, c in enumerate(cs): txt.append((' '.join(w[2] for w in c), c[0][0], c[-1][1]))
@@ -48,6 +48,7 @@ def make_seq(words, outdir, total, fix, maxw=3):
             if c[0][0] - 0.03 <= t < end:
                 a = max([i for i, w in enumerate(c) if w[0] - 0.03 <= t] or [0]); key = (ci, a); break
         src = blank
+        if key and any(a - 0.02 <= t < b for a, b in blank_wins): key = None
         if key:
             if key not in cache: p = f'{outdir}/u{key[0]}_{key[1]}.png'; render_card(cs[key[0]], key[1]).save(p); cache[key] = p
             src = cache[key]
