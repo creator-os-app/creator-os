@@ -34,6 +34,10 @@ CFG = {
  'v4b': dict(base='v4', face='face4', name='streaks-04-charizard-v-v2', end=32.15,
    parts=[('f', 7.4, 14.95), ('s', 'rec6c', 16.5, 20.8), ('f', 23.5, 26.09), ('f', 27.30, 28.4), ('f', 28.95, 32.15)],
    ov=[('rec6c', 20.8, 23.5, 26.09, True)]),
+ # Dec 8: v3 of Dark Charizard: cut starts set from real audio onsets (Whisper first-word times were 0.3-0.7 s early on face1: dead neutral-face beat before "But I just found" removed, dead air before "This is my actual desk" and before "Oh my god" removed)
+ 'v1c': dict(base='v1', face='face1', name='streaks-01-dark-charizard-v3', end=50.75,
+   parts=[('f', 2.95, 4.75), ('f', 18.10, 19.75), ('f', 20.35, 23.7), ('s', 'rec2c', 32.5, 36.5), ('f', 34.58, 38.55), ('f', 38.85, 40.95), ('f', 46.0, 50.75)],
+   ov=[('desk', 0.0, 18.10, 19.75, False), ('rec2c', 36.5, 34.58, 38.55, True)]),
 }
 FIXW = {'beulova': 'Bulova', '8950': '$89.50', 'streaks': 'Streaks', 'grated': 'graded', 'freaks': 'Streaks', 'chased': 'chasing', 'car': 'card.'}
 FIXV = {'v1': {'put': 'pull'}}                                   # per-video word fixes (Whisper mishears on the clean render)
