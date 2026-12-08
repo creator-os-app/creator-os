@@ -20,7 +20,7 @@ CFG = {
    ov=[('rec3c', 25.4, 17.25, 20.5, True)]),
  'v4': dict(face='face4', name='streaks-v4-charizard-v', end=32.15,
    parts=[('f', 7.4, 14.95), ('s', 'rec6c', 16.5, 20.8), ('f', 23.5, 28.4), ('f', 28.95, 32.15)],
-   ov=[('rec6c', 20.8, 23.5, 27.2, True)]),
+   ov=[('rec6c', 20.8, 23.5, 26.45, True)]),
  'v5': dict(face='face5', name='streaks-v5-kenneth-cole', end=24.85,
    parts=[('f', 2.85, 8.2), ('s', 'rec4c', 7.4, 12.6), ('f', 13.55, 18.25), ('f', 18.45, 24.85)],
    ov=[('rec4c', 12.6, 13.55, 15.85, True)]),
