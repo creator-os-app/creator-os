@@ -40,7 +40,7 @@ CFG = {
    ov=[('desk', 0.0, 18.10, 19.75, False), ('rec2c', 36.5, 34.58, 38.55, True)]),
 }
 FIXW = {'beulova': 'Bulova', '8950': '$89.50', 'streaks': 'Streaks', 'grated': 'graded', 'freaks': 'Streaks', 'chased': 'chasing', 'car': 'card.'}
-FIXV = {'v1': {'put': 'pull', 'shipped': 'ship', 'door': 'door.', 'streaks': 'Streaks.', 'desk': 'desk.', 'phone': 'phone.', 'collector': 'collector.'}}                                   # per-video word fixes (Whisper mishears on the clean render)
+FIXV = {'v1': {'oh': 'I', 'put': 'pull', 'shipped': 'ship', 'door': 'door.', 'streaks': 'Streaks.', 'desk': 'desk.', 'phone': 'phone.', 'collector': 'collector.'}}                                   # per-video word fixes (Whisper mishears on the clean render)
 PHR = {'v3': [(['this', 'is', 'the', 'one'], ["That's", 'the', 'one'])]}  # per-video phrase fixes
 v = sys.argv[1]; C = CFG[v]; face = S(C['face']); B = C.get('base', v)
 segs = []; VOFF = 100.0; leadin = []
