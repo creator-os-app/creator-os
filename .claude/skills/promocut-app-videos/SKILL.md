@@ -26,3 +26,8 @@ Run from the work dir that holds pc/, tx/, build/logo_raw.png: `python3 pcfix.py
 - Recordings can be 480x1044 (same aspect as 720x1566): crop=480:980:0:64 for the card. Vacations recording map (s): Create home 0-3, picker grid 4-46, Idea prompt typing 53-60 (text complete ~60), Thinking/polaroids 64-80, finished video 96-122 (walk+cat 96-99, hotel 114, birthday cake 117-122).
 - Logo from promocut-logo.jpg: crop (21,11,369,359) of the 387x395 jpg, rounded mask 0.225.
 - Smallbiz Set A (14.2 MB) / Set B (12.1 MB) takes exceed the Drive connector cap: need <10 MB parts from Muse (stream copy) or Tristen's sign-in.
+
+## Dec 8 packet continued: Memory Keeper + Busy Business Owner Set A/B (`scripts/pcjobs.py <mk|seta|setb> /root/pc2`)
+- Memory Keeper (Thanksgiving) rev2: faces captioned, screen runs caption-free, picker -> typing -> creation -> finished family video (t4scr); card on the RMS onset of "Download" (27.02).
+- Set A/B takes >10 MB: Muse posts <10 MB stream-copy parts; rejoin with concat FILTER (trim part1 at the keyframe join, part2 whole; identical join frame verified), then tr2.py.
+- Set A/B overlay pool = hscr (haircut showcase recording, 112 s: picker 4-26, Idea typing 38-52, creation 56-78, finished video 80-110 with in-app captions, so cap False there). Picture-only cutaways, voice continuous, App Store card on the "Download" onset (A 25.58, B 23.52). Set B: PromoCut lands ~8 s, accepted, not re-timed. Set A says PromoCut at ~5.2 s.

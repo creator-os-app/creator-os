@@ -64,12 +64,16 @@ def pop(layer, p, cy):
     s = 0.9 + 0.1 * p; im = layer.resize((int(W * s), int(H * s)), Image.BICUBIC); out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(im, (int(W / 2 - W / 2 * s), int(cy - cy * s)), im)
     out.putalpha(out.split()[3].point(lambda v: int(v * min(1, p * 1.5)))); return out
 def mkclip(src, pieces, out, crop):
-    """pieces [(ss, se, out_dur)] -> card-size mp4 (speed = (se-ss)/out_dur), exact 30 fps"""
-    fc = []; 
-    for i, (ss, se, d) in enumerate(pieces):
-        n = int(round(d * FPS)); fc.append(f'[0:v]trim={ss}:{se},setpts=(PTS-STARTPTS)*{d / (se - ss):.5f},fps={FPS},trim=end_frame={n},setpts=PTS-STARTPTS,{crop},scale={CW}:{CH}:flags=lanczos[p{i}]')
+    """pieces [(ss, se, out_dur)] or [(src, ss, se, out_dur)] -> card-size mp4 (speed = (se-ss)/out_dur), exact 30 fps"""
+    inputs = []; fc = []
+    for i, p in enumerate(pieces):
+        sp, ss, se, d = (src,) + tuple(p) if len(p) == 3 else p
+        if sp not in inputs: inputs.append(sp)
+        n = int(round(d * FPS)); fc.append(f'[{inputs.index(sp)}:v]trim={ss}:{se},setpts=(PTS-STARTPTS)*{d / (se - ss):.5f},fps={FPS},trim=end_frame={n},setpts=PTS-STARTPTS,{crop},scale={CW}:{CH}:flags=lanczos[p{i}]')
     fc.append(''.join(f'[p{i}]' for i in range(len(pieces))) + f'concat=n={len(pieces)}:v=1:a=0[o]')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-filter_complex', ';'.join(fc), '-map', '[o]', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', out], check=True)
+    cmd = ['ffmpeg', '-v', 'error', '-y']
+    for sp in inputs: cmd += ['-i', sp]
+    subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', out], check=True)
 def render(take, words, segs, cta, out, logo_path, wdir):
     tdur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', take], capture_output=True, text=True).stdout)
     total = tdur + TAIL; n = int(round(total * FPS)); logo_s = make_logo(logo_path, int(66 * K)); card = end_card(make_logo(logo_path, int(190 * K))); cs = chunks(words)
