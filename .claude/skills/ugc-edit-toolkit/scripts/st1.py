@@ -27,11 +27,18 @@ CFG = {
  'v6': dict(face='face6', name='streaks-v6-legendary-charizard', end=35.95,
    parts=[('f', 3.0, 9.4), ('s', 'rec1c', 8.2, 12.4), ('f', 15.35, 19.5), ('f', 21.1, 24.15), ('f', 25.6, 26.15), ('f', 31.0, 35.95)],
    ov=[('rec1c', 12.4, 15.35, 18.65, True)]),
+ # Dec 8 brand revisions (Muse packet lixjdy): v2 of Dark Charizard (clause "and it's getting shipped to add to this collection." cut) and Charizard V ("on a $20 pack." cut; $31 value stays). Boundaries checked vs word timings + RMS.
+ 'v1b': dict(base='v1', face='face1', name='streaks-01-dark-charizard-v2', end=50.75,
+   parts=[('f', 2.95, 4.75), ('f', 17.45, 19.75), ('f', 20.0, 23.7), ('s', 'rec2c', 32.5, 36.5), ('f', 34.25, 38.55), ('f', 38.85, 40.95), ('f', 46.0, 50.75)],
+   ov=[('desk', 0.0, 17.55, 19.7, False), ('rec2c', 36.5, 34.25, 38.55, True)]),
+ 'v4b': dict(base='v4', face='face4', name='streaks-04-charizard-v-v2', end=32.15,
+   parts=[('f', 7.4, 14.95), ('s', 'rec6c', 16.5, 20.8), ('f', 23.5, 26.09), ('f', 27.30, 28.4), ('f', 28.95, 32.15)],
+   ov=[('rec6c', 20.8, 23.5, 26.09, True)]),
 }
 FIXW = {'beulova': 'Bulova', '8950': '$89.50', 'streaks': 'Streaks', 'grated': 'graded', 'freaks': 'Streaks', 'chased': 'chasing', 'car': 'card.'}
 FIXV = {'v1': {'put': 'pull'}}                                   # per-video word fixes (Whisper mishears on the clean render)
 PHR = {'v3': [(['this', 'is', 'the', 'one'], ["That's", 'the', 'one'])]}  # per-video phrase fixes
-v = sys.argv[1]; C = CFG[v]; face = S(C['face'])
+v = sys.argv[1]; C = CFG[v]; face = S(C['face']); B = C.get('base', v)
 segs = []; VOFF = 100.0; leadin = []
 for p in C['parts']:
     if p[0] == 'f':
@@ -54,7 +61,7 @@ os.makedirs(f'{W}/out', exist_ok=True); NAME = C['name']; clean = f'{W}/out/{NAM
 tot = G.build(clean, None, segs, ov, None, [], W, tail_fade=0.4); G.loudnorm_2pass(clean)
 subprocess.run(['python3', '-I', os.path.join(os.path.dirname(__file__), 'tr2.py'), clean, tx], check=True, env={**os.environ, 'HF_HUB_DISABLE_XET': '1'})
 ws = json.load(open(tx)); out = []
-for pat, rep in PHR.get(v, []):
+for pat, rep in PHR.get(B, []):
     i = 0
     while i + len(pat) <= len(ws):
         if [x[2].strip(' ,.?!').lower() for x in ws[i:i + len(pat)]] == pat:
@@ -63,7 +70,7 @@ for pat, rep in PHR.get(v, []):
                 a0, b0 = ws[i][0], ws[i + len(rep) - 1][1]; ws[i + k] = [a0 + (b0 - a0) * k / len(rep), a0 + (b0 - a0) * (k + 1) / len(rep), r]
         i += 1
 for w in ws:
-    tt = w[2].strip(); core = tt.strip(' ,.?!$').lower(); fx = {**FIXW, **FIXV.get(v, {})}
+    tt = w[2].strip(); core = tt.strip(' ,.?!$').lower(); fx = {**FIXW, **FIXV.get(B, {})}
     if core in fx: tt = tt.replace(tt.strip(' ,.?!'), fx[core]).replace('card..', 'card.')
     w[2] = tt
 json.dump(ws, open(f'{W}/tx/fixed_{v}.json', 'w'))
