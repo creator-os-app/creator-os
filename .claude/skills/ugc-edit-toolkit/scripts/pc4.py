@@ -104,3 +104,60 @@ def build(name, cfg, wd):
     run(['ffmpeg', '-v', 'error', '-y', '-i', vn, '-i', en, '-filter_complex', fc, '-map', '[o]', '-c:a', 'aac', '-b:a', '256k', f'{wd}/build/{name}_audio.m4a'])
     run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', f'{wd}/build/{name}_audio.m4a', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-t', f'{total:.3f}', '-movflags', '+faststart', fin])
     print(fin, round(total, 2), 's, card at', round(tx, 3))
+
+def build_inline(name, cfg, wd):
+    """Short cut (Tristen: 'way too long'): his voice is the whole timeline, nothing inserted. The finished export plays MUTED as picture only (kind 'X', export time 0 up), card pops on the RMS onset of 'Download'."""
+    S = lambda n: f'{wd}/src/{n}'; fin = f'{wd}/fin/promocut-{name}-v2.mp4'; take = S(cfg['take']); tend = dur(take); tail = 0.75; onset = cfg['onset']
+    segs = []
+    for sg in cfg['segs']:
+        if sg['kind'] == 'A':
+            clip = f"{wd}/build/{name}_{sg['id']}.mp4"; P.mkclip(S(cfg['rec']), sg['pieces'], clip, CROP); sg = dict(sg, clip=clip)
+        segs.append(sg)
+    total = tend + tail; n = int(round(total * FPS))
+    words = P.merge_promocut(json.load(open(f'{wd}/tx/{cfg["take"][:-4]}.json')))
+    blank = [(s['t0'], s['t1']) for s in segs if s['kind'] != 'F'] + [(onset, total)]
+    seq, txt = premium.make_seq(words, f'{wd}/build/{name}_cap2', total, {}, blank_wins=blank); open(f'{wd}/build/captions-{name}-v2.txt', 'w').write('\n'.join(t for t, _, _ in txt) + '\n')
+    HK = hook_img(cfg['hook'], cfg['emoji']); logo_s = P.make_logo(S('logo.jpg'), int(66 * P.K)); card = P.end_card(P.make_logo(S('logo.jpg'), int(190 * P.K)))
+    rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', take, '-vf', f'fps={FPS},scale={W}:{H}:flags=lanczos:in_range=pc:out_range=tv,tpad=stop_mode=clone:stop_duration=2', '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    xs = [s for s in segs if s['kind'] == 'X'][0]; nx = int(round((xs['t1'] - xs['t0']) * FPS))
+    xr = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', S(cfg['export']), '-vf', f'fps={FPS},scale={W}:{H}:flags=lanczos,format=rgb24', '-frames:v', str(nx), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    raw = f'{wd}/build/{name}_raw2.mp4'
+    wr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-t', f'{total:.3f}', raw], stdin=subprocess.PIPE)
+    blur = lambda im: Image.fromarray((np.asarray(im.resize((72, 128), Image.BILINEAR).filter(ImageFilter.GaussianBlur(2)).resize((W, H), Image.BICUBIC)).astype(np.float32) * 0.38).astype(np.uint8)).convert('RGBA')
+    readers = {}; lastexp = None
+    for i in range(n):
+        t = i / FPS; b = rd.stdout.read(W * H * 3); base = Image.fromarray(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()); cur = None; isface = True
+        for sg in segs:
+            if sg['t0'] <= t < sg['t1']: cur = sg
+        if t >= onset:
+            p = min(1.0, (t - onset) / 0.18); frame = Image.alpha_composite(blur(lastexp), P.pop(card, p, int(900 * P.K))); isface = False
+        elif cur is not None and cur['kind'] == 'X':
+            b2 = xr.stdout.read(W * H * 3)
+            if len(b2) == W * H * 3: lastexp = Image.fromarray(np.frombuffer(b2, np.uint8).reshape(H, W, 3).copy())
+            frame = lastexp.convert('RGBA'); isface = False
+        elif cur is not None and cur['kind'] == 'A':
+            key = cur['id']
+            if key not in readers: readers[key] = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', cur['clip'], '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+            fb = readers[key].stdout.read(P.CW * P.CH * 3); bg = blur(base)
+            if len(fb) == P.CW * P.CH * 3:
+                ap = Image.fromarray(np.frombuffer(fb, np.uint8).reshape(P.CH, P.CW, 3).copy()); k = int(round((t - cur['t0']) * FPS)); s = 1.0
+                if k < 4: s = 0.94 + 0.015 * k
+                if s != 1.0:
+                    ap = ap.resize((int(P.CW * s), int(P.CH * s)), Image.LANCZOS); m = P.rmask(ap.width, ap.height, int(34 * P.K)); px, py = P.CX + (P.CW - ap.width) // 2, P.CY + (P.CH - ap.height) // 2
+                else: m = P.CARD_MASK; px, py = P.CX, P.CY
+                bg = Image.alpha_composite(bg, P.SHADOW); bg.paste(ap, (px, py), m)
+            bg.alpha_composite(logo_s, (int(24 * P.K), int(24 * P.K))); frame = bg; isface = False
+        else: frame = base.convert('RGBA')
+        if isface:
+            if t < cfg.get('hook_s', 3.0): frame.alpha_composite(HK, (0, 190))
+            cp = Image.open(f'{wd}/build/{name}_cap2/{i + 1:05d}.png')
+            if cp.getbbox() is not None: frame.alpha_composite(cp, (0, premium.BAND_Y))
+        wr.stdin.write(frame.convert('RGB').tobytes())
+    wr.stdin.close(); wr.wait()
+    for r in list(readers.values()) + [rd, xr]:
+        try: r.stdout.close(); r.terminate()
+        except Exception: pass
+    voice = f'{wd}/build/{name}_v2voice.wav'; run(['ffmpeg', '-v', 'error', '-y', '-i', take, '-vn', '-af', f'aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=2', '-t', f'{total:.3f}', voice]); vn = f'{wd}/build/{name}_v2voice_n.wav'; ln2(voice, vn)
+    run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', vn, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', f'afade=t=out:st={total - 0.15:.3f}:d=0.15', '-c:a', 'aac', '-b:a', '256k', '-t', f'{total:.3f}', '-movflags', '+faststart', fin])
+    print(fin, round(total, 2), 's, card at', onset)

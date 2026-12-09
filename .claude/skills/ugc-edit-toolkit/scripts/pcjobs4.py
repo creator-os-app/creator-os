@@ -5,7 +5,7 @@ NB: the packet's file names are swapped vs content: promocut-ireland-export.mp4 
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pc4
-job, wd = sys.argv[1], sys.argv[2]
+job, wd = sys.argv[1], sys.argv[2]; SHORT = len(sys.argv) > 3 and sys.argv[3] == 'short'
 A = lambda i, t0, t1, pieces: dict(kind='A', id=i, t0=t0, t1=t1, pieces=pieces)
 F = lambda t0, t1: dict(kind='F', t0=t0, t1=t1)
 CFG = {
@@ -17,4 +17,16 @@ CFG = {
    hook='I OWE EVERY EDITING APP AN APOLOGY', emoji='\U0001F605',
    segs=[F(0.0, 6.9), A('b1', 6.9, 9.4, [(12.0, 17.6, 1.8), (18.6, 19.9, 0.7)]), A('b2', 9.4, 11.5, [(44.0, 56.0, 2.1)]), A('b3', 11.5, 13.3, [(58.0, 62.3, 1.8)]), F(13.3, 14.32)]),
 }
-pc4.build(job, CFG[job], wd)
+if len(sys.argv) > 3 and sys.argv[3] == 'short': pass
+else: pc4.build(job, CFG[job], wd)
+# ---- v2: short cut (voice only, export muted as picture) -----------------------------------------
+X = lambda t0, t1: dict(kind='X', t0=t0, t1=t1)
+CFG2 = {
+ 'one-sentence': dict(take='narr2.mp4', rec='ireland.mp4', export='exp_ireland.mp4', onset=20.69, hook=CFG['one-sentence']['hook'], emoji=CFG['one-sentence']['emoji'],
+   segs=[F(0.0, 4.0), A('a1', 4.0, 5.54, [(10.0, 15.0, 0.8), (18.2, 19.5, 0.74)]), A('a2', 5.54, 10.9, [(24.6, 25.1, 0.5), (25.1, 27.3, 4.86)]), A('a3', 10.9, 13.9, [(29.0, 44.0, 3.0)]),
+         A('a4', 13.9, 16.4, [(44.0, 51.0, 2.5)]), A('a5', 16.4, 17.6, [(51.0, 52.2, 1.2)]), X(17.6, 20.69)]),
+ 'confession': dict(take='conf.mp4', rec='spain.mp4', export='exp_spain.mp4', onset=14.38, hook=CFG['confession']['hook'], emoji=CFG['confession']['emoji'],
+   segs=[F(0.0, 6.9), A('b1', 6.9, 8.9, [(12.0, 17.6, 1.4), (18.6, 19.9, 0.6)]), A('b2', 8.9, 10.5, [(44.0, 54.0, 1.6)]), A('b3', 10.5, 11.4, [(58.0, 62.3, 0.9)]), X(11.4, 14.38)]),
+}
+
+if SHORT: pc4.build_inline(job, CFG2[job], wd)
