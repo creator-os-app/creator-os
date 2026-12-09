@@ -18,7 +18,7 @@ CFG = {
  'v1': dict(rec='rec_tight.mp4', face=[('face1.mp4', 3.30, 8.85), ('face1.mp4', 10.75, 18.15), ('face1.mp4', 22.37, 24.10)],
             screen=[(4.0, 6.9, 5.55), (6.9, 12.5, 2.6), (12.4, 16.6, 4.8)], hold=1.73),
  'v2': dict(rec='rec_tight.mp4', face=[('face2.mp4', 4.06, 14.80), ('closer.mp4', 2.68, 4.42)],
-            screen=[(2.9, 6.9, 4.6), (6.9, 12.2, 1.6), (12.2, 16.4, 4.55)], hold=1.74),
+            screen=[(5.0, 6.9, 4.6), (6.9, 12.2, 1.6), (12.2, 16.4, 4.55)], hold=1.74),
 }
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 def main(job, wd):
