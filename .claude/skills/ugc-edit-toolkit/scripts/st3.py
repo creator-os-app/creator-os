@@ -16,8 +16,8 @@ FACE_WIDE = 'crop=640:640:40:120,scale=%d:%d:flags=lanczos:in_range=pc:out_range
 TAIL = 0.75
 CAP_C, CAP_H = 1280, 110      # caption band: centred in the gap between the card bottom (~y1260) and the price (~y1340); Muse/Tristen Dec 9: 2/3 size, never over price, name line or buttons
 FIXW = {'streak': 'Streaks', 'streaks': 'Streaks', 'umbrian': 'Umbreon', 'mu': 'Mew', 'ex7820': 'ex $78.20'}
-OVR = {('faceU.mp4', 4.38): "is a", ('faceU.mp4', 4.78): 'dud,'}   # Tristen-confirmed wording where Whisper heard it wrong: 'If this Christmas pack is a dud'
-EXTRA = {'faceU.mp4': [[3.37, 3.50, 'If']]}   # words Whisper dropped (audio has them: speech onset 3.37 s)
+OVR = {('faceM.mp4', 3.76): 'Streaks', ('faceU.mp4', 4.38): "is a", ('faceU.mp4', 4.78): 'dud,'}   # Tristen-confirmed wording where Whisper heard it wrong: 'If this Christmas pack is a dud'
+EXTRA = {}   # words Whisper dropped (audio has them: speech onset 3.37 s)
 CFG = {
  # face pieces (src, a, b); screen pieces (rec_a, rec_b, out_dur) (out durations sum = face total); hold = frozen last screen frame for the closer
  'v1': dict(rec='rec_tight.mp4', face=[('face1.mp4', 3.30, 8.85), ('face1.mp4', 10.75, 18.15), ('face1.mp4', 22.37, 24.10)],
