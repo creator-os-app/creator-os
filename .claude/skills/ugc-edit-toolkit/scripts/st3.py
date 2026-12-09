@@ -16,6 +16,7 @@ FACE_WIDE = 'crop=640:640:40:120,scale=%d:%d:flags=lanczos:in_range=pc:out_range
 TAIL = 0.75
 CAP_Y = 1380
 FIXW = {'streak': 'Streaks', 'streaks': 'Streaks', 'umbrian': 'Umbreon', 'mu': 'Mew', 'ex7820': 'ex $78.20'}
+OVR = {('faceU.mp4', 4.38): "is a", ('faceU.mp4', 4.78): 'dud,'}   # Tristen-confirmed wording where Whisper heard it wrong: 'If this Christmas pack is a dud'
 CFG = {
  # face pieces (src, a, b); screen pieces (rec_a, rec_b, out_dur) (out durations sum = face total); hold = frozen last screen frame for the closer
  'v1': dict(rec='rec_tight.mp4', face=[('face1.mp4', 3.30, 8.85), ('face1.mp4', 10.75, 18.15), ('face1.mp4', 22.37, 24.10)],
@@ -105,7 +106,7 @@ def main(job, wd, rev2=False):
             d = nf / FPS
             if job.startswith('streaks-') and pi == 1: off += d; continue   # reveal gap: no speech (Whisper hallucinates 'Yo,' there)
             for ws, we, w in json.load(open(f'{wd}/tx/{os.path.splitext(sp)[0]}.json')):
-                if ws >= a - 0.02 and ws < a + d - 0.05: words.append([off + max(ws, a) - a, min(off + we - a, off + d), w])
+                if ws >= a - 0.02 and ws < a + d - 0.05: words.append([off + max(ws, a) - a, min(off + we - a, off + d), OVR.get((sp, ws), w)])
             off += d
         (cd, cy), txt = premium.make_seq(words, f'{B}/{job}_caps', total, FIXW, maxw=3)
         print(' | '.join(t[0] for t in txt))
