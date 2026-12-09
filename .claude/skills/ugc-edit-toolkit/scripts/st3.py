@@ -14,7 +14,7 @@ SCR = 'crop=720:1280:0:143,scale=1080:1920:flags=lanczos:in_range=pc:out_range=t
 FACE = 'crop=520:520:100:150,scale=%d:%d:flags=lanczos:in_range=pc:out_range=tv' % (D, D)
 FACE_WIDE = 'crop=640:640:40:120,scale=%d:%d:flags=lanczos:in_range=pc:out_range=tv' % (D, D)   # rev2 Pokemon: zoomed out so the whole head + beard shows
 TAIL = 0.75
-CAP_Y = 1380
+CAP_C, CAP_H = 1280, 110      # caption band: centred in the gap between the card bottom (~y1260) and the price (~y1340); Muse/Tristen Dec 9: 2/3 size, never over price, name line or buttons
 FIXW = {'streak': 'Streaks', 'streaks': 'Streaks', 'umbrian': 'Umbreon', 'mu': 'Mew', 'ex7820': 'ex $78.20'}
 OVR = {('faceU.mp4', 4.38): "is a", ('faceU.mp4', 4.78): 'dud,'}   # Tristen-confirmed wording where Whisper heard it wrong: 'If this Christmas pack is a dud'
 EXTRA = {'faceU.mp4': [[3.37, 3.50, 'If']]}   # words Whisper dropped (audio has them: speech onset 3.37 s)
@@ -28,6 +28,7 @@ CFG = {
 
 # ---- Pokemon pulls (Muse packets xwqheb/rculez/z2d1lg/rde1uh): face take = 3 opener variants + reaction + closer; one recording per pull
 Q = lambda x: round(x * FPS) / FPS
+POKE_JOBS = set()
 POKE = {
  'pikachu': dict(face='faceP.mp4', rec='recP.mp4', openers=[(3.5, 7.25), (8.35, 10.95), (11.85, 14.55)], gap=(14.6, 2.3), react=[(16.9, 21.05), (23.25, 25.9)], closer=(28.6, 30.4),
                  pack=(2.0, 3.7), anim=(3.7, 10.3), result=(10.3, 16.0)),
@@ -41,13 +42,29 @@ for _k, _v in POKE.items():
         lo = Q(_b + 0.15 - (_a - 0.1)); g0, gd = _v['gap']; gd = Q(gd)
         react = [(a, a + Q(b - a)) for a, b in _v['react']]; lr = sum(b - a for a, b in react); ca, cb = _v['closer']; lc = Q(cb - ca)
         rs, re_ = _v['result']
+        POKE_JOBS.add(f'streaks-{_k}-v{_i}')
         CFG[f'streaks-{_k}-v{_i}'] = dict(rec=_v['rec'], face=[(_v['face'], Q(_a - 0.1), Q(_a - 0.1) + lo), (_v['face'], g0, g0 + gd)] + [(_v['face'], a, b) for a, b in react] + [(_v['face'], ca, ca + lc)],
             screen=[(_v['pack'][0], _v['pack'][1], lo), (_v['anim'][0], _v['anim'][1], gd), (rs, min(re_, rs + lr * 1.2), lr)], hold=lc)
+def small_card(card, active, size=60):
+    from PIL import ImageFont; import premium
+    toks = [(w[2], i == active) for i, w in enumerate(card)]
+    while True:
+        f = ImageFont.truetype(premium.FX, size); im = Image.new('RGBA', (1080, CAP_H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); sp = d.textlength(' ', font=f)
+        wtot = sum(d.textlength(t, font=f) for t, _ in toks) + sp * (len(toks) - 1)
+        if wtot <= 980 or size <= 40: break
+        size -= 2
+    x = (1080 - wtot) / 2; y = (CAP_H - int(size * 1.15)) // 2
+    for t, act in toks:
+        d.text((x, y), t, font=f, fill=premium.GOLD if act else (255, 255, 255), stroke_width=7, stroke_fill=(0, 0, 0)); x += d.textlength(t, font=f) + sp
+    return im
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 def main(job, wd, rev2=False):
     global FACE
-    if job.startswith('streaks-'): FACE = FACE_WIDE
-    c = CFG[job]; S = lambda n: f'{wd}/src/{n}'; B = f'{wd}/build'; os.makedirs(B, exist_ok=True)
+    c = CFG[job]
+    if job.startswith('streaks-'): FACE = c.get('facefilter', FACE_WIDE)
+    caps = rev2 or c.get('caps', False)
+    nocap = c.get('nocap', (1,) if job in POKE_JOBS else ())
+    S = lambda n: f'{wd}/src/{n}'; B = f'{wd}/build'; os.makedirs(B, exist_ok=True)
     ftot = sum(b - a for _, a, b in c['face']); stot = sum(d for _, _, d in c['screen']) + c['hold']
     n_face = [int(round((b - a) * FPS)) for _, a, b in c['face']]
     total = (sum(n_face) / FPS) + TAIL; n = int(round(total * FPS))
@@ -98,23 +115,30 @@ def main(job, wd, rev2=False):
     cmd = ['ffmpeg', '-v', 'error', '-y']
     for sp in ins: cmd += ['-i', S(sp)]
     voice = f'{B}/{job}_voice.wav'; subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[o]', voice], check=True); vn = f'{B}/{job}_voice_n.wav'; pc4.ln2(voice, vn)
-    out = f'{wd}/fin/{job if job.startswith("streaks-") else "streaks-invicta-" + job}{"-rev2" if rev2 else ""}.mp4'; os.makedirs(f'{wd}/fin', exist_ok=True)
+    out = f'{wd}/fin/{job if job.startswith("streaks-") else "streaks-invicta-" + job}{c.get("suffix", "-rev2" if rev2 else "")}.mp4'; os.makedirs(f'{wd}/fin', exist_ok=True)
     vin = ['-i', raw]; vmap = ['-map', '0:v', '-c:v', 'copy']; vf = []
-    if rev2:   # House Premium word captions on the final clock (tx word times mapped through the face pieces), lower third under the card
-        import premium; premium.BAND_Y = CAP_Y
+    if caps:   # House Premium word captions on the final clock (tx word times mapped through the face pieces), lower third under the card
+        import premium; premium.BAND_Y = CAP_C - CAP_H // 2; premium.BAND_H = CAP_H; premium.render_card = small_card
         words = []; off = 0.0
         for pi, ((sp, a, b), nf) in enumerate(zip(c['face'], n_face)):
             d = nf / FPS
-            if job.startswith('streaks-') and pi == 1: off += d; continue   # reveal gap: no speech (Whisper hallucinates 'Yo,' there)
+            if pi in nocap: off += d; continue   # reveal gap: no speech (Whisper hallucinates 'Yo,' there)
             for ws, we, w in json.load(open(f'{wd}/tx/{os.path.splitext(sp)[0]}.json')):
-                if ws >= a - 0.02 and ws < a + d - 0.05: words.append([off + max(ws, a) - a, min(off + we - a, off + d), OVR.get((sp, ws), w)])
+                ow = OVR.get((sp, ws), w)
+                if ow is None or not (ws >= a - 0.5 and ws < a + d - 0.05): continue
+                if ws < a + 0.1: ws = a + 0.1; we = max(we, ws + 0.22)   # Whisper times run early on the first words of a take: clamp to the piece onset
+                if ow[:1] in ',.' and len(ow) > 1 and ow[1].isdigit() and words: words[-1][2] += ow; words[-1][1] = min(off + we - a, off + d); continue   # '$1' ',450' -> '$1,450'
+                words.append([off + ws - a, min(off + we - a, off + d), ow])
             for ws, we, w in EXTRA.get(sp, []):
                 if a <= ws < a + d: words.append([off + ws - a, off + we - a, w])
             off += d
         words.sort(key=lambda x: x[0])
-        (cd, cy), txt = premium.make_seq(words, f'{B}/{job}_caps', total, FIXW, maxw=3)
+        (cd, cy), txt = premium.make_seq(words, f'{B}/{job}_caps', total, FIXW, maxw=4)
         print(' | '.join(t[0] for t in txt))
         vin = ['-i', raw, '-framerate', '30', '-i', f'{cd}/%05d.png']; vmap = ['-filter_complex', f'[0:v][1:v]overlay=0:{cy}:shortest=1[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
     subprocess.run(['ffmpeg', '-v', 'error', '-y'] + vin + ['-i', vn] + vmap + ['-map', f'{vin.count("-i")}:a', '-af', f'afade=t=out:st={total - 0.15:.3f}:d=0.15', '-c:a', 'aac', '-b:a', '256k', '-t', f'{total:.3f}', '-movflags', '+faststart', out], check=True)
     print(out, round(total, 2), 's')
-if __name__ == '__main__': main(sys.argv[1], sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == 'rev2')
+if __name__ == '__main__':
+    tag = sys.argv[3] if len(sys.argv) > 3 else None      # e.g. rev2 / rev5: captions on, output suffix -<tag>
+    if tag: CFG[sys.argv[1]]['suffix'] = '-' + tag
+    main(sys.argv[1], sys.argv[2], bool(tag))

@@ -34,3 +34,12 @@ Format per Andrew (brand): full-frame screen recording (crop=720:1280:0:143 -> 1
 - Muse's file names were wrong again: always contact-sheet the recordings. The Umbreon "Christmas" recording actually shows the Sapphire Pack ($250 button); all three Umbreon openers say "Christmas pack" -> mismatch, hold Umbreon until the real Christmas recording arrives or Tristen approves.
 - Pack price stays visible on the Open button (Tristen decided to leave it).
 - QC (all nine): decode clean, 1080x1920, -13.7..-14.2 LUFS, peaks ~-1.5 dBFS, no black frames. Judged from frames/loudness, not playback.
+
+## Dec 9 batch (Muse packets tyc1k4 + hlivu6 + caption fix l1jtrw): `scripts/st4.py <build> <WORKDIR>`
+Builds: zapdos-v1 (script A, take v1-a), zapdos-v2 (script B, take v6-b), orient-v1 (birthday), orient-v2 (rent), pikachu-prismatic-v1, pikachu-zekrom-v1, pikachu-surging-v1 -> fin/streaks-<build>.mp4. Reuses st3.main; `mk()` in st4.py = face pieces + screen map (pack -> compressed reveal -> result, last frame held).
+- Each face take is ONE complete take (stakes / value+reaction / closer), not 3 openers. Cut on RMS speech windows; keep pauses <= ~1 s, trim longer ones. Reveal anim overlaps the last ~1 s of the stakes line (tap early), result lands exactly on the value line.
+- Face bubble for these takes: `crop=640:640:20:170` (head + beard centred); Pokemon batch uses 640:640:40:120.
+- Whisper: first words of a take run ~0.3-0.5 s early (st3 clamps them to the piece onset), it hallucinates "Yo," in silent pauses (OVR value None drops a word), mishears ("In Orient" -> "An Orient", "Go down those streaks" -> "Go download Streaks"); `EXTRA` adds dropped words. Always read the caption text list the build prints.
+- CAPTION SPEC (Tristen via Muse, Dec 9, every Streaks video from now on): ~2/3 of House Premium size (60 px, auto-shrinks to fit one line), centred at y=1280 = the gap between the bottom of the card and the price; never over the price, name line or Vault/Sell. Closer uses the same size/position.
+- Recording gotchas: `zapdos-screenrec-long` is NOT the Zapdos pull (it shows Moltres & Zapdos & Articuno GX $48.60); `zapdos-screenrec` starts mid-reveal (no pack screen), so the stakes line plays over the card-flip animation.
+- Zapdos A "keep this one" vs B "rent and the deposit": both delivered, Tristen picks; B has a 4 s natural silent reveal pause with his face reacting.
