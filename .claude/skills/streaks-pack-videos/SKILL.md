@@ -43,3 +43,9 @@ Builds: zapdos-v1 (script A, take v1-a), zapdos-v2 (script B, take v6-b), orient
 - CAPTION SPEC (Tristen via Muse, Dec 9, every Streaks video from now on): ~2/3 of House Premium size (60 px, auto-shrinks to fit one line), centred at y=1280 = the gap between the bottom of the card and the price; never over the price, name line or Vault/Sell. Closer uses the same size/position.
 - Recording gotchas: `zapdos-screenrec-long` is NOT the Zapdos pull (it shows Moltres & Zapdos & Articuno GX $48.60); `zapdos-screenrec` starts mid-reveal (no pack screen), so the stakes line plays over the card-flip animation.
 - Zapdos A "keep this one" vs B "rent and the deposit": both delivered, Tristen picks; B has a 4 s natural silent reveal pause with his face reacting.
+
+## Slowpoke & Psyduck (Dec 9, Muse packet oc2zqw): `scripts/st5.py <WORKDIR>` -> fin/streaks-slowpoke-v1.mp4 (19.4 s)
+- Face take 2 (cleaner than take 1's "what?" ad-lib) over the 3-Emerald-pack rec: pack screen stretched 0-4 s (explainer plays over it, tap ~4 s), box-open/roulette 2.5-18.9 sped ~3x, Slowpoke result screen (rec 19.0-20.3, the only Vault/Sell frame before Pikachu) held under the reaction; face crop `640:640:40:140`.
+- Speech windows (-30 dB RMS; at -40 the room noise merges everything): take2 5.55-11.1, 13.15-16.55, 18.3-25.25, 26.8-28.2. Whisper hears "Slowpoke and Psyduck GX" as "Slowpoke inside of GX" (OVR fix) and drops punctuation (OVR 'get.' 'art,' 'phone.' so caption chunks break right).
+- Reveal lands ~9.6 s, not ~8 s: lines 1-2 are 9.2 s of speech; can't reach 8 s without cutting words. Reaction variants (var1/var2) not used.
+- Captions on the result screen sit just over the lower card edge, above the $272 price (spec position y=1280).
