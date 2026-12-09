@@ -20,3 +20,9 @@ Rules: never imply his prop cards came from the app; value said = value on scree
 
 ## Filenames
 streaks-v1-dark-charizard, -v2-bulova, -v3-pikachu, -v4-charizard-v, -v5-kenneth-cole, -v6-legendary-charizard (.mp4 captioned, -clean.mp4). Finals are over 10 MB: send to Tristen with SendUserFile, he drops them in 02 Needs Review.
+
+## Invicta floating-head pair (Dec 8, Muse packet dfnj06): `scripts/st3.py <v1|v2> <WORKDIR>` -> streaks-invicta-v1/v2.mp4
+Format per Andrew (brand): full-frame screen recording (crop=720:1280:0:143 -> 1080x1920), Tristen's face in a 340 px circular bubble top-right (identical in both), stakes line first, tap as the opener ends, pull by ~8 s, value on screen under the value line, closer over the frozen result frame, 10-20 s, NO burned captions, voice = only audio (highpass 80 + 2-pass -14). Face gaps trimmed with the bubble cut in the silent gap; reveal sped 1.6-2.2x to fit the voice gap.
+- GOTCHA: `streaks-pull-invicta-screenrec-wide.mp4` is NOT the Invicta pull: it is a Pokemon pack -> Pikachu SM162 $181. Only the tight recording has the Invicta S1 Rally $95.50 pull, so both videos were built from it (different face takes, v2 starts with a 1 s pack-swipe flash). Ask for the real wide file.
+- Whisper drops the value line in face1 (13.4-16.6 s: "Invicta S1 Rally, $95.50"); use RMS speech windows (face1: 3.4-8.75, 13.45-17.95, 22.45-24.0; face2: 4.2-8.5, 10.1-14.6; closer file 2.8-4.3).
+- The app's "Open $50/$100 Pack" button is visible on the pack screens (brand rule is never to STATE the pack price): flagged to Tristen/Muse.

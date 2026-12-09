@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Streaks floating-head videos (Muse packet dfnj06, Dec 8): app screen recording full-frame + Tristen's face in a circular corner bubble (same size/position in every video),
+his voice is the whole track (highpass 80 + two-pass -14), NO burned captions. Cuts: face/voice pieces from the take (gaps trimmed), screen pieces retimed so the tap lands as the opener ends,
+reveal ~8 s, value line over the result screen, closer over the result tail (frozen last result frame), tail 0.75 s.
+python3 st3.py <v1|v2> <WORKDIR>   WORKDIR/src: rec_tight.mp4 face1.mp4 face2.mp4 closer.mp4"""
+import sys, os, subprocess, json
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pc4
+W, H, FPS = 1080, 1920, 30
+D = 340; BX, BY = W - D - 44, 190         # bubble: diameter 340, top-right, same in both videos
+SCR = 'crop=720:1280:0:143,scale=1080:1920:flags=lanczos:in_range=pc:out_range=tv'
+FACE = 'crop=520:520:100:150,scale=%d:%d:flags=lanczos:in_range=pc:out_range=tv' % (D, D)
+TAIL = 0.75
+CFG = {
+ # face pieces (src, a, b); screen pieces (rec_a, rec_b, out_dur) (out durations sum = face total); hold = frozen last screen frame for the closer
+ 'v1': dict(rec='rec_tight.mp4', face=[('face1.mp4', 3.30, 8.85), ('face1.mp4', 10.75, 18.15), ('face1.mp4', 22.37, 24.10)],
+            screen=[(4.0, 6.9, 5.55), (6.9, 12.5, 2.6), (12.4, 16.6, 4.8)], hold=1.73),
+ 'v2': dict(rec='rec_tight.mp4', face=[('face2.mp4', 4.06, 14.80), ('closer.mp4', 2.68, 4.42)],
+            screen=[(2.9, 6.9, 4.6), (6.9, 12.2, 1.6), (12.2, 16.4, 4.55)], hold=1.74),
+}
+def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
+def main(job, wd):
+    c = CFG[job]; S = lambda n: f'{wd}/src/{n}'; B = f'{wd}/build'; os.makedirs(B, exist_ok=True)
+    ftot = sum(b - a for _, a, b in c['face']); stot = sum(d for _, _, d in c['screen']) + c['hold']
+    n_face = [int(round((b - a) * FPS)) for _, a, b in c['face']]
+    total = (sum(n_face) / FPS) + TAIL; n = int(round(total * FPS))
+    # screen clip
+    inp = ['-i', S(c['rec'])]; fc = []; labs = ''
+    for i, (a, b, d) in enumerate(c['screen']):
+        nf = int(round(d * FPS)); fc.append(f'[0:v]trim={a}:{b},setpts=(PTS-STARTPTS)*{d / (b - a):.5f},fps={FPS},trim=end_frame={nf},setpts=PTS-STARTPTS,{SCR},format=yuv420p[s{i}]'); labs += f'[s{i}]'
+    last_b = c['screen'][-1][1]
+    fc.append(f'[0:v]trim={last_b - 0.1}:{last_b},setpts=PTS-STARTPTS,fps={FPS},{SCR},format=yuv420p,trim=end_frame=1,loop=loop=-1:size=1,trim=end_frame={int(round((c["hold"] + TAIL) * FPS))},setpts=PTS-STARTPTS[hold]')
+    fc.append(f'{labs}[hold]concat=n={len(c["screen"]) + 1}:v=1:a=0[o]')
+    scr = f'{B}/{job}_screen.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y'] + inp + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', scr], check=True)
+    # face bubble clip (+ frozen tail)
+    fin = []; fc = []; labs = ''
+    for i, ((sp, a, b), nf) in enumerate(zip(c['face'], n_face)):
+        if sp not in fin: fin.append(sp)
+        fc.append(f'[{fin.index(sp)}:v]trim={a}:{b},setpts=PTS-STARTPTS,fps={FPS},trim=end_frame={nf},setpts=PTS-STARTPTS,{FACE},format=yuv420p[f{i}]'); labs += f'[f{i}]'
+    fc.append(f'{labs}concat=n={len(c["face"])}:v=1:a=0,tpad=stop_mode=clone:stop_duration={TAIL + 0.5}[o]')
+    fcl = f'{B}/{job}_face.mp4'; cmd = ['ffmpeg', '-v', 'error', '-y']
+    for sp in fin: cmd += ['-i', S(sp)]
+    subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', fcl], check=True)
+    # bubble compositing masks
+    ss = 4; m = Image.new('L', (D * ss, D * ss), 0); ImageDraw.Draw(m).ellipse((0, 0, D * ss - 1, D * ss - 1), fill=255); m = m.resize((D, D), Image.LANCZOS)
+    ring = Image.new('RGBA', (D + 16, D + 16), (0, 0, 0, 0)); rm = Image.new('L', ((D + 16) * ss, (D + 16) * ss), 0); ImageDraw.Draw(rm).ellipse((0, 0, (D + 16) * ss - 1, (D + 16) * ss - 1), fill=255)
+    ring.paste((255, 255, 255, 255), (0, 0), rm.resize((D + 16, D + 16), Image.LANCZOS))
+    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse((BX - 8, BY - 8 + 10, BX + D + 8, BY + D + 8 + 10), fill=(0, 0, 0, 170)); sh = sh.filter(ImageFilter.GaussianBlur(14))
+    rs = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', scr, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    rf = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', fcl, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    raw = f'{B}/{job}_raw.mp4'
+    wr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-frames:v', str(n), raw], stdin=subprocess.PIPE)
+    last_s = last_f = None
+    for i in range(n):
+        b = rs.stdout.read(W * H * 3); g = rf.stdout.read(D * D * 3)
+        if len(b) == W * H * 3: last_s = Image.fromarray(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy())
+        if len(g) == D * D * 3: last_f = Image.fromarray(np.frombuffer(g, np.uint8).reshape(D, D, 3).copy())
+        fr = last_s.convert('RGBA'); fr = Image.alpha_composite(fr, sh); fr.alpha_composite(ring, (BX - 8, BY - 8)); fr.paste(last_f, (BX, BY), m)
+        wr.stdin.write(fr.convert('RGB').tobytes())
+    wr.stdin.close(); wr.wait()
+    for r in (rs, rf):
+        try: r.stdout.close(); r.terminate()
+        except Exception: pass
+    # audio: voice pieces concat (12 ms edge fades), highpass + two-pass -14, tail pad, fade-out
+    ins = []; fc = []; labs = ''
+    for i, (sp, a, b) in enumerate(c['face']):
+        if sp not in ins: ins.append(sp)
+        d = n_face[i] / FPS; fc.append(f'[{ins.index(sp)}:a]atrim={a}:{a + d:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.012,afade=t=out:st={d - 0.012:.3f}:d=0.012[a{i}]'); labs += f'[a{i}]'
+    fc.append(f'{labs}concat=n={len(c["face"])}:v=0:a=1,apad=pad_dur={TAIL}[o]')
+    cmd = ['ffmpeg', '-v', 'error', '-y']
+    for sp in ins: cmd += ['-i', S(sp)]
+    voice = f'{B}/{job}_voice.wav'; subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[o]', voice], check=True); vn = f'{B}/{job}_voice_n.wav'; pc4.ln2(voice, vn)
+    out = f'{wd}/fin/streaks-invicta-{job}.mp4'; os.makedirs(f'{wd}/fin', exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', vn, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', f'afade=t=out:st={total - 0.15:.3f}:d=0.15', '-c:a', 'aac', '-b:a', '256k', '-t', f'{total:.3f}', '-movflags', '+faststart', out], check=True)
+    print(out, round(total, 2), 's')
+if __name__ == '__main__': main(sys.argv[1], sys.argv[2])
