@@ -15,7 +15,7 @@ FACE = 'crop=520:520:100:150,scale=%d:%d:flags=lanczos:in_range=pc:out_range=tv'
 FACE_WIDE = 'crop=640:640:40:120,scale=%d:%d:flags=lanczos:in_range=pc:out_range=tv' % (D, D)   # rev2 Pokemon: zoomed out so the whole head + beard shows
 TAIL = 0.75
 CAP_Y = 1380
-FIXW = {'streak': 'Streaks', 'streaks': 'Streaks', 'umbrian': 'Umbreon', 'mu': 'Mew'}
+FIXW = {'streak': 'Streaks', 'streaks': 'Streaks', 'umbrian': 'Umbreon', 'mu': 'Mew', 'ex7820': 'ex $78.20'}
 CFG = {
  # face pieces (src, a, b); screen pieces (rec_a, rec_b, out_dur) (out durations sum = face total); hold = frozen last screen frame for the closer
  'v1': dict(rec='rec_tight.mp4', face=[('face1.mp4', 3.30, 8.85), ('face1.mp4', 10.75, 18.15), ('face1.mp4', 22.37, 24.10)],
