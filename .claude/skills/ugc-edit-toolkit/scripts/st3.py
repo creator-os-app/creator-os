@@ -12,7 +12,10 @@ W, H, FPS = 1080, 1920, 30
 D = 340; BX, BY = W - D - 44, 190         # bubble: diameter 340, top-right, same in both videos
 SCR = 'crop=720:1280:0:143,scale=1080:1920:flags=lanczos:in_range=pc:out_range=tv'
 FACE = 'crop=520:520:100:150,scale=%d:%d:flags=lanczos:in_range=pc:out_range=tv' % (D, D)
+FACE_WIDE = 'crop=640:640:40:120,scale=%d:%d:flags=lanczos:in_range=pc:out_range=tv' % (D, D)   # rev2 Pokemon: zoomed out so the whole head + beard shows
 TAIL = 0.75
+CAP_Y = 1380
+FIXW = {'streak': 'Streaks', 'streaks': 'Streaks', 'umbrian': 'Umbreon', 'mu': 'Mew'}
 CFG = {
  # face pieces (src, a, b); screen pieces (rec_a, rec_b, out_dur) (out durations sum = face total); hold = frozen last screen frame for the closer
  'v1': dict(rec='rec_tight.mp4', face=[('face1.mp4', 3.30, 8.85), ('face1.mp4', 10.75, 18.15), ('face1.mp4', 22.37, 24.10)],
@@ -39,7 +42,9 @@ for _k, _v in POKE.items():
         CFG[f'streaks-{_k}-v{_i}'] = dict(rec=_v['rec'], face=[(_v['face'], Q(_a - 0.1), Q(_a - 0.1) + lo), (_v['face'], g0, g0 + gd)] + [(_v['face'], a, b) for a, b in react] + [(_v['face'], ca, ca + lc)],
             screen=[(_v['pack'][0], _v['pack'][1], lo), (_v['anim'][0], _v['anim'][1], gd), (rs, min(re_, rs + lr * 1.2), lr)], hold=lc)
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
-def main(job, wd):
+def main(job, wd, rev2=False):
+    global FACE
+    if job.startswith('streaks-'): FACE = FACE_WIDE
     c = CFG[job]; S = lambda n: f'{wd}/src/{n}'; B = f'{wd}/build'; os.makedirs(B, exist_ok=True)
     ftot = sum(b - a for _, a, b in c['face']); stot = sum(d for _, _, d in c['screen']) + c['hold']
     n_face = [int(round((b - a) * FPS)) for _, a, b in c['face']]
@@ -91,7 +96,20 @@ def main(job, wd):
     cmd = ['ffmpeg', '-v', 'error', '-y']
     for sp in ins: cmd += ['-i', S(sp)]
     voice = f'{B}/{job}_voice.wav'; subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[o]', voice], check=True); vn = f'{B}/{job}_voice_n.wav'; pc4.ln2(voice, vn)
-    out = f'{wd}/fin/{job if job.startswith("streaks-") else "streaks-invicta-" + job}.mp4'; os.makedirs(f'{wd}/fin', exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', vn, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', f'afade=t=out:st={total - 0.15:.3f}:d=0.15', '-c:a', 'aac', '-b:a', '256k', '-t', f'{total:.3f}', '-movflags', '+faststart', out], check=True)
+    out = f'{wd}/fin/{job if job.startswith("streaks-") else "streaks-invicta-" + job}{"-rev2" if rev2 else ""}.mp4'; os.makedirs(f'{wd}/fin', exist_ok=True)
+    vin = ['-i', raw]; vmap = ['-map', '0:v', '-c:v', 'copy']; vf = []
+    if rev2:   # House Premium word captions on the final clock (tx word times mapped through the face pieces), lower third under the card
+        import premium; premium.BAND_Y = CAP_Y
+        words = []; off = 0.0
+        for pi, ((sp, a, b), nf) in enumerate(zip(c['face'], n_face)):
+            d = nf / FPS
+            if job.startswith('streaks-') and pi == 1: off += d; continue   # reveal gap: no speech (Whisper hallucinates 'Yo,' there)
+            for ws, we, w in json.load(open(f'{wd}/tx/{os.path.splitext(sp)[0]}.json')):
+                if ws >= a - 0.02 and ws < a + d - 0.05: words.append([off + max(ws, a) - a, min(off + we - a, off + d), w])
+            off += d
+        (cd, cy), txt = premium.make_seq(words, f'{B}/{job}_caps', total, FIXW, maxw=3)
+        print(' | '.join(t[0] for t in txt))
+        vin = ['-i', raw, '-framerate', '30', '-i', f'{cd}/%05d.png']; vmap = ['-filter_complex', f'[0:v][1:v]overlay=0:{cy}:shortest=1[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + vin + ['-i', vn] + vmap + ['-map', f'{vin.count("-i")}:a', '-af', f'afade=t=out:st={total - 0.15:.3f}:d=0.15', '-c:a', 'aac', '-b:a', '256k', '-t', f'{total:.3f}', '-movflags', '+faststart', out], check=True)
     print(out, round(total, 2), 's')
-if __name__ == '__main__': main(sys.argv[1], sys.argv[2])
+if __name__ == '__main__': main(sys.argv[1], sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == 'rev2')
