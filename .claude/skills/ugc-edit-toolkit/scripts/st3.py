@@ -20,6 +20,24 @@ CFG = {
  'v2': dict(rec='rec_tight.mp4', face=[('face2.mp4', 4.06, 14.80), ('closer.mp4', 2.68, 4.42)],
             screen=[(5.0, 6.9, 4.6), (6.9, 12.2, 1.6), (12.2, 16.4, 4.55)], hold=1.74),
 }
+
+# ---- Pokemon pulls (Muse packets xwqheb/rculez/z2d1lg/rde1uh): face take = 3 opener variants + reaction + closer; one recording per pull
+Q = lambda x: round(x * FPS) / FPS
+POKE = {
+ 'pikachu': dict(face='faceP.mp4', rec='recP.mp4', openers=[(3.5, 7.25), (8.35, 10.95), (11.85, 14.55)], gap=(14.6, 2.3), react=[(16.9, 21.05), (23.25, 25.9)], closer=(28.6, 30.4),
+                 pack=(2.0, 3.7), anim=(3.7, 10.3), result=(10.3, 16.0)),
+ 'mew': dict(face='faceM.mp4', rec='recM.mp4', openers=[(3.95, 8.3), (11.6, 15.5), (17.1, 20.15)], gap=(8.45, 2.5), react=[(20.8, 23.1), (25.2, 28.55)], closer=(29.15, 30.75),
+              pack=(0.0, 1.5), anim=(1.5, 7.6), result=(7.6, 14.3)),
+ 'umbreon': dict(face='faceU.mp4', rec='recU.mp4', openers=[(3.4, 6.65), (8.4, 12.3), (15.4, 17.85)], gap=(12.5, 2.5), react=[(18.7, 23.45)], closer=(27.7, 29.3),
+                  pack=(9.0, 11.2), anim=(11.2, 18.7), result=(18.7, 26.0)),
+}
+for _k, _v in POKE.items():
+    for _i, (_a, _b) in enumerate(_v['openers'], 1):
+        lo = Q(_b + 0.15 - (_a - 0.1)); g0, gd = _v['gap']; gd = Q(gd)
+        react = [(a, a + Q(b - a)) for a, b in _v['react']]; lr = sum(b - a for a, b in react); ca, cb = _v['closer']; lc = Q(cb - ca)
+        rs, re_ = _v['result']
+        CFG[f'streaks-{_k}-v{_i}'] = dict(rec=_v['rec'], face=[(_v['face'], Q(_a - 0.1), Q(_a - 0.1) + lo), (_v['face'], g0, g0 + gd)] + [(_v['face'], a, b) for a, b in react] + [(_v['face'], ca, ca + lc)],
+            screen=[(_v['pack'][0], _v['pack'][1], lo), (_v['anim'][0], _v['anim'][1], gd), (rs, min(re_, rs + lr * 1.2), lr)], hold=lc)
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 def main(job, wd):
     c = CFG[job]; S = lambda n: f'{wd}/src/{n}'; B = f'{wd}/build'; os.makedirs(B, exist_ok=True)
@@ -73,7 +91,7 @@ def main(job, wd):
     cmd = ['ffmpeg', '-v', 'error', '-y']
     for sp in ins: cmd += ['-i', S(sp)]
     voice = f'{B}/{job}_voice.wav'; subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[o]', voice], check=True); vn = f'{B}/{job}_voice_n.wav'; pc4.ln2(voice, vn)
-    out = f'{wd}/fin/streaks-invicta-{job}.mp4'; os.makedirs(f'{wd}/fin', exist_ok=True)
+    out = f'{wd}/fin/{job if job.startswith("streaks-") else "streaks-invicta-" + job}.mp4'; os.makedirs(f'{wd}/fin', exist_ok=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', vn, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', f'afade=t=out:st={total - 0.15:.3f}:d=0.15', '-c:a', 'aac', '-b:a', '256k', '-t', f'{total:.3f}', '-movflags', '+faststart', out], check=True)
     print(out, round(total, 2), 's')
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2])
