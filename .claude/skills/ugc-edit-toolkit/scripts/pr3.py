@@ -25,6 +25,8 @@ HOOK_TXT = 'JUST FOUND OUT YOURS IS PLASTIC?'; HOOK_END_SRC = 8.45   # source se
 def probe(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 def main():
     d = probe(S('t2')); bs = A.spans(S('t2'), [(0.0, d)], lead=0.15, pad=0.10, keep_gap=0.30); bs[-1][1] = d + 0.6   # tail: Muse measured 1.2 s after the last word in the take but gasworks.build returned 0.7 s (fade-out + trim), so hold 0.6 s more (tpad clone)
+    START = 2.75   # v3 (Tristen: cut the cough): the take opens with a cough at 0.30-0.85 s (head turned away), first word is at ~2.9 s
+    bs = [[max(a, START), b] for a, b in bs if b > START]
     segs = [(S('t2'), a, b, 0.0) for a, b in bs]; maps = []; t = 0.0
     for p, a, b, vo in segs:
         dd = round((b - a) * 30) / 30; maps.append((a, b, t, dd)); t += dd
@@ -36,7 +38,7 @@ def main():
     print('segments', len(segs), 'hook text until', round(hook_end, 2))
     hooktxt = [(HOOK_TXT, 0.0, hook_end, 330, 92)]
     os.makedirs(f'{W}/out', exist_ok=True)
-    clean = f'{W}/out/primals-script2-hook3-v2-clean.mp4'; tx = f'{W}/tx/final_s2h3.json'
+    clean = f'{W}/out/primals-script2-hook3-v3-clean.mp4'; tx = f'{W}/tx/final_s2h3.json'
     if MODE == 'caps': tot = probe(clean)
     else:
         tot = G.build(clean, None, segs, [], hooktxt, [], W, tail_fade=0.4); G.loudnorm_2pass(clean)
@@ -51,9 +53,9 @@ def main():
         if t3 == 'In' and i + 1 < len(m) and m[i + 1][2].strip().startswith('7'): m[i][2] = 'And'
         elif t3.startswith('7'): m[i][2] = t3.replace('7', 'Seven' if i < 3 else 'seven')
     seq, txt = PR.make_seq(m, f'{W}/capseq_s2h3', tot, FIX)
-    with open(f'{W}/out/captions-s2h3-v2.txt', 'w') as f:
+    with open(f'{W}/out/captions-s2h3-v3.txt', 'w') as f:
         for tt, a, b in txt: f.write(f'{a:7.2f}-{b:7.2f}  {tt}\n')
-    fn = f'{W}/out/primals-script2-hook3-v2.mp4'
+    fn = f'{W}/out/primals-script2-hook3-v3.mp4'
     G.build(fn, None, segs, [], hooktxt, [], W, tail_fade=0.4, capseq=seq); G.loudnorm_2pass(fn)
     print('s2h3 total', round(tot, 2))
 main()
