@@ -20,12 +20,19 @@ SCRIPT = ("Here's how you can actually get Sermorelin from a U.S. pharmacy. What
  "LumiMeds is different because there's a licensed provider involved from the very beginning, and you can message them directly the whole time. If you've been trying to figure out how to get Sermorelin legally and legitimately, tap the link below and take the 90-second quiz.")
 def norm(w): return re.sub(r"[^a-z0-9']", '', w.lower().replace('u.s.', 'us'))
 # Whisper mishearings (brand terms) -> spoken word; applied before aligning
+def merge_us(ws):   # Whisper splits 'U' '.S.' -> 'U.S.'
+    out = []
+    for w in ws:
+        if out and out[-1][2] == 'U' and w[2].startswith('.S.'): out[-1] = [out[-1][0], w[1], 'U' + w[2]]
+        else: out.append(list(w))
+    return out
 def asr_fix(ws):
-    out = []; i = 0
+    ws = merge_us(ws); out = []; i = 0
     while i < len(ws):
         s, e, x = ws[i]; n = norm(x)
         nxt = norm(ws[i + 1][2]) if i + 1 < len(ws) else ''; nn = norm(ws[i + 2][2]) if i + 2 < len(ws) else ''
-        if n in ('cermorellan', 'surmarel', 'sermorelin'): out.append([s, e, 'Sermorelin' + re.sub(r"^[\w']+", '', x)]); i += 1; continue
+        if n in ('surma', 'surmar') and nxt in ('relen', 'relin', 'rellan'): out.append([s, ws[i + 1][1], 'Sermorelin' + re.sub(r"^[\w']+", '', ws[i + 1][2])]); i += 2; continue
+        if n.startswith(('cermor', 'cermer', 'sermur', 'sermor')) and n != 'sermorelin' or n in ('cermorellan', 'surmarel', 'sermorelin'): out.append([s, e, 'Sermorelin' + re.sub(r"^[\w']+", '', x)]); i += 1; continue
         if n == 'sir' and nxt == 'morell' and nn == 'in': out.append([s, ws[i + 2][1], 'Sermorelin']); i += 3; continue
         if n == 'surmarel' and nxt == 'in': out.append([s, ws[i + 1][1], 'Sermorelin']); i += 2; continue
         if n in ('lumimeds', 'lumium') and nxt in ('', 'edge') and n == 'lumium': out.append([s, ws[i + 1][1], 'LumiMeds' + re.sub(r"^[\w']+", '', ws[i + 1][2])]); i += 2; continue
@@ -33,7 +40,7 @@ def asr_fix(ws):
         if n == 'spot' and out and norm(out[-1][2]) == 'med': out.append([s, e, 'spa' + re.sub(r"^[\w']+", '', x)]); i += 1; continue
         out.append([s, e, x]); i += 1
     return out
-KEEP_SCRIPT = {'going to': 'gonna', 'some': 'something', 'US license': 'U.S.-licensed', "it's": "what's", 'in': 'legally and'}   # near-sound / dropped syllables / Muse-confirmed 'what's on the label'
+KEEP_SCRIPT = {'going to': 'gonna', 'some': 'something', 'US license': 'U.S.-licensed', 'U.S. License': 'U.S.-licensed', 'U.S. license': 'U.S.-licensed', "it's": "what's", 'in': 'legally and', 'win': 'want'}   # near-sound / dropped syllables / Muse-confirmed 'what's on the label'
 def align(asr):
     sw = SCRIPT.split(); a = [norm(w[2]) for w in asr]; b = [norm(w) for w in sw]
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False); out = []; diffs = []
@@ -83,12 +90,18 @@ def title_png(path):
         d.text((W // 2, y + 5), l, font=f, fill=(0, 0, 0, 150), anchor='mm', stroke_width=12, stroke_fill=(0, 0, 0, 150))
         d.text((W // 2, y), l, font=f, fill=(255, 255, 255, 255), anchor='mm', stroke_width=10, stroke_fill=(0, 0, 0, 255)); d.text((W // 2, y), l, font=f, fill=(255, 255, 255, 255), anchor='mm'); y += 100
     im.save(path)
+def trim_head(src, segs, pad=0.10):   # Whisper's first word is often early: start the first segment just before the real voice onset (20 ms RMS jumps >=18 dB over the head floor and passes -32 dB)
+    a0 = segs[0][0]; r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a0:.3f}', '-t', '4', '-i', src, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout
+    x = np.frombuffer(r, dtype='<f4'); n = 320; db = np.array([20 * np.log10(np.sqrt((x[i:i + n] ** 2).mean()) + 1e-9) for i in range(0, len(x) - n, n)])
+    on = next((i for i in range(len(db) - 3) if db[i] > -32 and db[i + 1:i + 4].min() > -40), None)
+    if on is None: return segs
+    new = a0 + on * 0.02 - pad; print('head trim', round(a0, 2), '->', round(new, 2)); segs = [list(g) for g in segs]; segs[0][0] = max(a0, new); return [tuple(g) for g in segs]
 def main():
     src = f'{WD}/src/take.mp4'; B = f'{WD}/build'; os.makedirs(B, exist_ok=True); os.makedirs(f'{WD}/fin', exist_ok=True)
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
     asr = asr_fix([list(w) for w in json.load(open(f'{WD}/tx/take.json'))]); words, diffs = align(asr); words = clean_case(words)
     for d in diffs: print('DIFF', d)
-    env = S.envelope(src); segs = S.segments(words, env, dur, tail=0.6, gap=0.55); M = S.Map(segs); D = M.D
+    env = S.envelope(src); segs = S.segments(words, env, dur, tail=0.6, gap=0.55); segs = trim_head(src, segs); M = S.Map(segs); D = M.D
     print('segments', len(segs), 'D', round(D, 2))
     cs = chunks(words); cdir = f'{B}/caps'; os.makedirs(cdir, exist_ok=True); S_cap = []
     blank = f'{cdir}/blank.png'; Image.new('RGBA', (W, 200), (0, 0, 0, 0)).save(blank); lines = []; t = 0.0
@@ -109,7 +122,7 @@ def main():
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-loop', '1', '-framerate', '30', '-t', f'{D:.2f}', '-i', f'{B}/title.png', '-f', 'concat', '-safe', '0', '-i', f'{cdir}/caps.txt', '-filter_complex', ';'.join(fc), '-map', '[outv]', '-t', f'{D:.3f}', '-r', '30',
                     '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', vs], check=True)
     af = ';'.join(f'[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(b - a - 0.008, 0):.3f}:d=0.008[a{i}]' for i, (a, b) in enumerate(segs)) + ';' + ''.join(f'[a{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1,highpass=f=80[aout]'
-    fin = f'{WD}/fin/lumimeds-v5-sermorelin-v1.mp4'; vd = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', vs], capture_output=True, text=True).stdout)
+    fin = f'{WD}/fin/' + os.environ.get('OUT', 'lumimeds-v5-sermorelin-v1.mp4'); vd = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', vs], capture_output=True, text=True).stdout)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', vs, '-filter_complex', af, '-map', '1:v', '-map', '[aout]', '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-t', f'{vd:.3f}', fin], check=True)
     S.loudnorm_2pass(fin, target=-13.7, tp=-1.8); print(fin, round(vd, 2), 's')
 main()
